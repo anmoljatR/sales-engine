@@ -1,0 +1,8 @@
+/campaign/* https://sales-engine-h0t3.onrender.com/campaign/:splat 200
+/campaign-assets/* https://sales-engine-h0t3.onrender.com/campaign-assets/:splat 200
+/v1/* https://sales-engine-h0t3.onrender.com/v1/:splat 200
+/player/* https://sales-engine-h0t3.onrender.com/player/:splat 200
+/player-assets/* https://sales-engine-h0t3.onrender.com/player-assets/:splat 200
+/files/* https://sales-engine-h0t3.onrender.com/files/:splat 200
+/r/* https://sales-engine-h0t3.onrender.com/r/:splat 200
+/healthz https://sales-engine-h0t3.onrender.com/healthz 200
