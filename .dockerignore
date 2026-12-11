@@ -1,0 +1,10 @@
+# Send only runtime sources and dependency manifests to the Docker builder.
+**
+!Dockerfile
+!vyaparify-reel-engine/
+!vyaparify-reel-engine/package.json
+!vyaparify-reel-engine/package-lock.json
+!vyaparify-reel-engine/src/
+!vyaparify-reel-engine/src/**
+!vyaparify-reel-engine/player/
+!vyaparify-reel-engine/player/**

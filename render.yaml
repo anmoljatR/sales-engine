@@ -1,0 +1,24 @@
+# Free preview backend. Local data is ephemeral; durable campaign storage must be configured before deployment.
+services:
+  - type: web
+    name: vyaparify-reel-engine
+    runtime: docker
+    rootDir: vyaparify-reel-engine
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_BASE_URL
+        value: https://sales-engine.netlify.app
+      - key: STORAGE_DRIVER
+        value: local
+      - key: RENDER_CONCURRENCY
+        value: "1"
+      - key: RENDER_FRAME_CONCURRENCY
+        value: "2"
+      - key: REQUIRE_APPROVED_PREVIEW
+        value: "true"
