@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Build outputs & rendered media
+output/
+data/
+pilot/output/
+pilot/output-headline-v1/
+pilot/assets/
+
+# Demo media (keep scripts, exclude large binaries)
+demo/assets/*.mp4
+demo/assets/*.jpg
+demo/assets/*.png
+demo/assets/*.webm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp
+*.tmp
+Untitled-*.html

@@ -1,0 +1,36 @@
+{
+  "name": "vyaparify-reel-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API-driven product video engine: Remotion templates, FFmpeg preparation, render queue, shoppable player.",
+  "license": "UNLICENSED",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "demo": "node demo/run-demo.js",
+    "studio": "remotion studio src/remotion/index.jsx",
+    "merchant:create": "node src/cli/create-merchant.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.549",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@aws-sdk/client-s3": "^3.700.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.549",
+    "@types/react": "^19.3.3"
+  }
+}

@@ -1,0 +1,260 @@
+/* Shoppable player: mobile-first, 9:16 stage, product tray that follows the cue timeline. */
+
+:root {
+  --bg: #0b0b0c;
+  --fg: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --accent: #c8102e;
+  --card: rgba(18, 18, 20, 0.92);
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.vp {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.vp__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.vp__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.vp__tap {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.vp__status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.vp__status[hidden] {
+  display: none;
+}
+
+.vp__chrome {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  transition: opacity 0.2s ease;
+}
+
+.vp__progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.vp__progress:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.vp__progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--fg);
+}
+
+.vp__row {
+  display: flex;
+  gap: 8px;
+}
+
+.vp__btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vp__btn:focus-visible,
+.vp__tap:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.vp__tray {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 96px;
+  transform: translateY(0);
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.vp__tray[hidden] {
+  display: none;
+}
+
+.vp__tray.is-entering {
+  transform: translateY(16px);
+  opacity: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.card__img {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #222;
+  flex: 0 0 auto;
+}
+
+.card__body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.card__name {
+  margin: 0 28px 4px 0;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.card__price {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card__compare {
+  margin-left: 8px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.card__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip[aria-checked="true"] {
+  background: var(--fg);
+  color: #111;
+  border-color: var(--fg);
+}
+
+.chip:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.chip:focus-visible,
+.card__buy:focus-visible,
+.card__close:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.card__buy {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  padding: 11px 18px;
+  border-radius: 12px;
+}
+
+.card__buy[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.card__close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp__tray,
+  .vp__chrome {
+    transition: none;
+  }
+}

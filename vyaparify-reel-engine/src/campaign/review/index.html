@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1435">
+<title>Campaign review · Vyaparify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/campaign-assets/review.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to assets</a>
+
+<header class="appbar">
+  <div class="appbar__row">
+    <button type="button" class="round-btn" id="backBtn" aria-label="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar__title">
+      <span class="appbar__eyebrow">Campaign review</span>
+      <h1 id="title">Loading campaign</h1>
+    </div>
+    <button type="button" class="round-btn" id="exportBtn" aria-label="Export approved package">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <p id="meta" class="appbar__meta"></p>
+</header>
+
+<section class="sheet" aria-label="Campaign assets">
+  <form id="keyForm" class="keycard" autocomplete="off">
+    <label for="key">Merchant API key</label>
+    <div class="keyrow">
+      <input id="key" type="password" placeholder="Paste key" autocomplete="off" spellcheck="false">
+      <button type="submit" class="btn btn--primary">Use key</button>
+    </div>
+  </form>
+
+  <nav class="chips" aria-label="Filter assets">
+    <div class="tabs" role="tablist" aria-label="Filter by platform">
+      <button role="tab" id="tab-all" aria-selected="true" aria-controls="main" data-filter="all" class="chip">All <span class="chip__count" id="c-all">0</span></button>
+      <button role="tab" id="tab-instagram" aria-selected="false" aria-controls="main" data-filter="instagram" class="chip">Instagram <span class="chip__count" id="c-instagram">0</span></button>
+      <button role="tab" id="tab-facebook" aria-selected="false" aria-controls="main" data-filter="facebook" class="chip">Facebook <span class="chip__count" id="c-facebook">0</span></button>
+      <button role="tab" id="tab-youtube" aria-selected="false" aria-controls="main" data-filter="youtube" class="chip">YouTube <span class="chip__count" id="c-youtube">0</span></button>
+      <button role="tab" id="tab-pinterest" aria-selected="false" aria-controls="main" data-filter="pinterest" class="chip">Pinterest <span class="chip__count" id="c-pinterest">0</span></button>
+      <button role="tab" id="tab-whatsapp" aria-selected="false" aria-controls="main" data-filter="whatsapp" class="chip">WhatsApp <span class="chip__count" id="c-whatsapp">0</span></button>
+      <button role="tab" id="tab-blog" aria-selected="false" aria-controls="main" data-filter="blog" class="chip">Blog <span class="chip__count" id="c-blog">0</span></button>
+      <button role="tab" id="tab-player" aria-selected="false" aria-controls="main" data-filter="player" class="chip">Player <span class="chip__count" id="c-player">0</span></button>
+    </div>
+  </nav>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn--ghost" id="calendarBtn">Posting calendar</button>
+    <button type="button" class="btn btn--primary" id="publishBtn" disabled aria-describedby="publishNote">Publish to platforms</button>
+  </div>
+  <p id="publishNote" class="notice">Direct posting is off. Connect Instagram, Facebook, YouTube and Pinterest accounts to turn it on. Until then, download the media and paste the copy.</p>
+
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main id="main" class="grid" tabindex="-1" aria-label="Campaign assets"></main>
+</section>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" hidden>
+  <div class="panel__head">
+    <h2 id="panelTitle"></h2>
+    <button type="button" class="btn btn--ghost btn--small" id="panelClose">Close</button>
+  </div>
+  <div id="panelBody"></div>
+</aside>
+
+<script src="/campaign-assets/review.js"></script>
+</body>
+</html>

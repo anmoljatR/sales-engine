@@ -1,0 +1,40 @@
+# Render.com blueprint. Creates one Docker web service with a persistent disk for
+# the database, work files and local output. Use STORAGE_DRIVER=s3 in production
+# so finished videos are not tied to one instance.
+#
+# Deploy: New > Blueprint > select this repository.
+
+services:
+  - type: web
+    name: vyaparify-reel-engine
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: standard            # rendering needs at least 2 GB RAM
+    healthCheckPath: /healthz
+    autoDeploy: false
+    disk:
+      name: reel-data
+      mountPath: /data
+      sizeGB: 20
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_BASE_URL
+        sync: false           # e.g. https://reels.vyaparify.example
+      - key: RENDER_CONCURRENCY
+        value: "2"
+      - key: RENDER_FRAME_CONCURRENCY
+        value: "2"
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: REQUIRE_APPROVED_PREVIEW
+        value: "true"
+      - key: COST_COMPUTE_PER_SECOND_USD
+        sync: false           # set to the real instance price per second

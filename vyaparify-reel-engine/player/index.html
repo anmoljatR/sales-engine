@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Shop the look</title>
+    <link rel="stylesheet" href="/player-assets/player.css" />
+  </head>
+  <body>
+    <main class="vp" id="vp" aria-live="polite">
+      <div class="vp__stage">
+        <video id="video" class="vp__video" playsinline preload="metadata" aria-label="Product video"></video>
+
+        <button class="vp__tap" id="tap" type="button" aria-label="Play or pause video"></button>
+
+        <div class="vp__status" id="status" role="status">Loading video…</div>
+
+        <div class="vp__chrome">
+          <div class="vp__progress" id="progress" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="vp__progress-fill" id="progressFill"></div>
+          </div>
+          <div class="vp__row">
+            <button class="vp__btn" id="playBtn" type="button" aria-label="Play">Play</button>
+            <button class="vp__btn" id="muteBtn" type="button" aria-label="Mute">Mute</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="vp__tray" id="tray" aria-label="Shoppable products" hidden>
+        <article class="card" id="card">
+          <img class="card__img" id="cardImg" alt="" width="72" height="96" />
+          <div class="card__body">
+            <h2 class="card__name" id="cardName"></h2>
+            <p class="card__price">
+              <span id="cardPrice"></span>
+              <s class="card__compare" id="cardCompare"></s>
+            </p>
+            <div class="card__variants" id="cardVariants" role="radiogroup" aria-label="Choose a variant"></div>
+            <a class="card__buy" id="buyLink" href="#" rel="sponsored noopener">Buy now</a>
+          </div>
+          <button class="card__close" id="cardClose" type="button" aria-label="Hide product">×</button>
+        </article>
+      </section>
+    </main>
+
+    <script src="/player-assets/player.js" defer></script>
+  </body>
+</html>

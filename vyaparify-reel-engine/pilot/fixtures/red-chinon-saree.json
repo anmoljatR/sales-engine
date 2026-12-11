@@ -1,0 +1,59 @@
+{
+  "_source": {
+    "productPage": "https://id.vyaparify.com/nidhi-jain-kumar/product/red-chinon-silk-layered-pre-draped-saree-with-hand-embroidered-blouse",
+    "retrievedAt": "2026-12-11",
+    "stockStatus": "In Stock",
+    "priceNote": "₹35,000 for the pre-draped layered saree and hand-embroidered blouse set",
+    "mediaNote": "Two distinct product photographs are published on the product page"
+  },
+  "merchantId": "nidhi-jain-kumar",
+  "businessName": "Nidhi Jain Kumar",
+  "brand": {
+    "logoUrl": "https://i-media.vyaparify.com/vcards/profiles/3134/Screenshot-2023-06-28-at-2.03.00-PM.png",
+    "colors": {
+      "primary": "#3A2618",
+      "secondary": "#FBF7F2",
+      "accent": "#B8860B",
+      "text": "#4A3526"
+    }
+  },
+  "productId": "red-chinon-silk-layered-pre-draped-saree",
+  "product": {
+    "name": "Red Chinon Silk Layered Pre-Draped Saree with Hand-Embroidered Blouse",
+    "description": "Red Chinon silk layered pre-draped saree with a pre-set draped panel and two to three ruffled tiers. The sleeveless, round-neck blouse is hand-embroidered across the front in a scallop mirror-work pattern, with matching red tassel trim. Styled for sangeets, wedding receptions, festive evenings and formal dinners.",
+    "features": [
+      "Red Chinon silk with a soft, fluid fall",
+      "Layered skirt with two to three pre-set ruffled tiers",
+      "Pre-draped panel with diagonal gold mirror-stud trim",
+      "Sleeveless, round-neck blouse with full-front scallop mirror-work embroidery",
+      "Matching red tassel trim at the blouse hem",
+      "Ready to wear: step in and secure the waist"
+    ],
+    "price": 35000,
+    "currency": "INR",
+    "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/red-chinon-silk-layered-pre-draped-saree-with-hand-embroidered-blouse",
+    "variants": [],
+    "images": [
+      {
+        "url": "https://i-media.vyaparify.com/vcards/products/323680/product_1795618813_6b06f7fd3e76b.webp",
+        "role": "hero"
+      },
+      {
+        "url": "https://i-media.vyaparify.com/vcards/products/323681/product_1795618814_6b06f7fede27f.webp",
+        "role": "detail"
+      }
+    ],
+    "videos": []
+  },
+  "facts": {
+    "studio": "Wadala, Mumbai",
+    "dispatch": "Ships pan-India",
+    "stockStatus": "In Stock",
+    "care": "Dry clean only; do not machine wash or wring",
+    "storage": "Store the layered skirt on a wide padded hanger and the blouse flat to protect the mirror work",
+    "source": "Product page for the Red Chinon Silk Layered Pre-Draped Saree with Hand-Embroidered Blouse, retrieved 2026-12-11"
+  },
+  "copy": {
+    "headline": "Red Chinon Pre-Draped Saree"
+  }
+}
