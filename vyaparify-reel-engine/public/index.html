@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Calendar & Sale Engine — Nidhi Jain Kumar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08080f;--surface:#111118;--card:#181824;--border:#222234;
+  --gold:#c8a94e;--gold-dim:#8a7234;
+  --text:#e8e6de;--muted:#6b6880;--faint:#333345;
+  --sale:#ef4444;--festive:#f59e0b;--awareness:#3b82f6;--conversion:#22c55e;--newArrival:#a855f7;
+  --radius:10px;--radius-sm:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif}
+.header{padding:28px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.brand-name{font-size:26px;font-weight:400;font-family:'Cormorant Garamond',serif;color:var(--text)}
+.brand-sub{font-size:12px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.period-badge{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;border:1px solid var(--border);padding:5px 10px;border-radius:20px}
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat-item{background:var(--surface);padding:14px 10px;text-align:center}
+.stat-num{font-size:22px;font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--gold);line-height:1}
+.stat-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:4px}
+.view-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
+.view-tab{flex:1;padding:12px 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.view-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.month-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--card)}
+.month-tab{flex:1;padding:11px 4px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:'DM Sans',sans-serif}
+.month-tab.active{color:var(--text);border-bottom-color:var(--text);background:var(--surface)}
+.calendar-view{display:block}
+.sale-view{display:none}
+.cal-wrapper{padding:12px 8px 100px}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.day-hdr{text-align:center;font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding:6px 2px}
+.day-hdr.posting{color:var(--gold)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-cell{min-height:72px;position:relative}
+.cal-cell.empty{background:var(--faint);opacity:.5;border-radius:4px}
+.cal-day{background:var(--card);border-radius:var(--radius-sm);padding:5px;min-height:72px;position:relative;cursor:default;transition:all .15s;border:1px solid var(--border)}
+.cal-day:hover{border-color:var(--border)}
+.cal-date{font-size:10px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.cal-day.today .cal-date{color:var(--gold);font-weight:700}
+.cal-day.has-post{cursor:pointer}
+.cal-day.has-post:hover{border-color:var(--gold-dim);background:var(--surface)}
+.cal-day.has-post:active{transform:scale(.97)}
+.post-tile{padding:3px 0 2px}
+.post-dot{width:7px;height:7px;border-radius:50%;margin-bottom:3px}
+.post-dot.sale{background:var(--sale)}
+.post-dot.festive{background:var(--festive)}
+.post-dot.awareness{background:var(--awareness)}
+.post-dot.conversion{background:var(--conversion)}
+.post-dot.newArrival{background:var(--newArrival)}
+.post-name{font-size:8px;line-height:1.3;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-tpl{font-size:7px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.occasion-pip{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none;backdrop-filter:blur(2px)}
+.overlay.show{display:block}
+.detail-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);border-radius:16px 16px 0 0;z-index:50;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);max-height:92vh;overflow-y:auto}
+.detail-sheet.open{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 4px}
+.sheet-inner{padding:4px 20px 40px}
+.sheet-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.badge{padding:3px 9px;border-radius:20px;font-size:9px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.badge.sale-b{background:rgba(239,68,68,.15);color:var(--sale);border:1px solid rgba(239,68,68,.3)}
+.badge.festive-b{background:rgba(245,158,11,.15);color:var(--festive);border:1px solid rgba(245,158,11,.3)}
+.badge.awareness-b{background:rgba(59,130,246,.15);color:var(--awareness);border:1px solid rgba(59,130,246,.3)}
+.badge.conversion-b{background:rgba(34,197,94,.15);color:var(--conversion);border:1px solid rgba(34,197,94,.3)}
+.badge.newArrival-b{background:rgba(168,85,247,.15);color:var(--newArrival);border:1px solid rgba(168,85,247,.3)}
+.badge.gold-b{background:rgba(200,169,78,.15);color:var(--gold);border:1px solid rgba(200,169,78,.3)}
+.sheet-date{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.sheet-product{font-size:22px;font-family:'Cormorant Garamond',serif;line-height:1.2;margin-bottom:8px}
+.sheet-pricing{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.price-main{font-size:20px;font-weight:600;color:var(--gold)}
+.price-compare{font-size:14px;color:var(--muted);text-decoration:line-through}
+.discount-pct{font-size:12px;color:var(--sale);font-weight:600}
+.sheet-section{margin-bottom:18px}
+.section-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.hook-text{font-size:17px;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--text);line-height:1.5;padding:12px 14px;background:var(--surface);border-radius:var(--radius-sm);border-left:3px solid var(--gold)}
+.caption-box{background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px}
+.caption-text{font-size:13px;line-height:1.7;color:var(--text);white-space:pre-line}
+.copy-btn{display:block;width:100%;margin-top:10px;padding:9px;background:var(--border);border:1px solid var(--faint);border-radius:var(--radius-sm);color:var(--text);font-size:11px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{background:var(--gold-dim);border-color:var(--gold)}
+.copy-btn.copied{background:rgba(34,197,94,.2);border-color:var(--conversion);color:var(--conversion)}
+.tpl-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-radius:var(--radius-sm)}
+.tpl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tpl-name{font-size:13px;font-weight:500}
+.tpl-obj{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.tips-text{font-size:12px;color:var(--muted);line-height:1.6;padding:10px 14px;background:var(--surface);border-radius:var(--radius-sm)}
+.close-sheet{display:block;width:100%;padding:11px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:10px;font-family:'DM Sans',sans-serif}
+.sale-engine{padding:16px 16px 100px;display:none}
+.se-section{margin-bottom:28px}
+.se-title{font-size:19px;font-family:'Cormorant Garamond',serif;margin-bottom:14px;color:var(--gold)}
+.se-subtitle{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+.product-sale-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.psc-discount{font-size:26px;font-family:'Cormorant Garamond',serif;color:var(--sale);font-weight:600;min-width:52px;text-align:center;line-height:1}
+.psc-off{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.psc-info{flex:1;min-width:0}
+.psc-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.psc-prices{font-size:11px;color:var(--muted)}
+.psc-prices .now{color:var(--gold);font-weight:600;margin-right:6px}
+.psc-cat{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);border:1px solid var(--border);padding:2px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+.occasion-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:14px}
+.occ-date-block{text-align:center;min-width:48px}
+.occ-day{font-size:26px;font-family:'Cormorant Garamond',serif;color:var(--gold);line-height:1}
+.occ-month{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.occ-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.occ-rec{font-size:11px;color:var(--muted);line-height:1.5}
+.tpl-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tpl-bar-label{font-size:11px;width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.tpl-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.tpl-bar-fill{height:100%;border-radius:3px}
+.tpl-bar-count{font-size:10px;color:var(--muted);min-width:20px;text-align:right}
+.legend{padding:12px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;background:var(--surface)}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+@media(min-width:600px){.cal-day{min-height:88px}.post-name{font-size:9px}.cal-date{font-size:11px}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="brand-label">Sale Engine</div>
+    <div class="brand-name">Nidhi Jain Kumar</div>
+    <div class="brand-sub">Fashion Designer · Wadala, Mumbai</div>
+  </div>
+  <div class="header-right">
+    <div class="period-badge">Dec 2026 — Mar 2027</div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">48</div><div class="stat-lbl">Reels Planned</div></div>
+  <div class="stat-item"><div class="stat-num">17</div><div class="stat-lbl">Sale Products</div></div>
+  <div class="stat-item"><div class="stat-num">9</div><div class="stat-lbl">Occasions</div></div>
+  <div class="stat-item"><div class="stat-num">8</div><div class="stat-lbl">Templates</div></div>
+</div>
+
+<div class="view-tabs">
+  <button class="view-tab active" onclick="showView('calendar')">📅 Calendar</button>
+  <button class="view-tab" onclick="showView('sale')">💰 Sale Engine</button>
+</div>
+
+<div class="calendar-view" id="calendarView">
+  <div class="month-tabs" id="monthTabs">
+    <button class="month-tab active" onclick="showMonth(0)">Dec '26</button>
+    <button class="month-tab" onclick="showMonth(1)">Jan '27</button>
+    <button class="month-tab" onclick="showMonth(2)">Feb '27</button>
+    <button class="month-tab" onclick="showMonth(3)">Mar '27</button>
+  </div>
+  <div class="cal-wrapper">
+    <div class="day-headers">
+      <div class="day-hdr">Sun</div>
+      <div class="day-hdr posting">Mon</div>
+      <div class="day-hdr">Tue</div>
+      <div class="day-hdr posting">Wed</div>
+      <div class="day-hdr">Thu</div>
+      <div class="day-hdr">Fri</div>
+      <div class="day-hdr posting">Sat</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--newArrival)"></div>New Arrival</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--sale)"></div>Sale</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--festive)"></div>Festive</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--conversion)"></div>Conversion</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--awareness)"></div>Awareness</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Occasion</div>
+  </div>
+</div>
+
+<div class="sale-engine" id="saleView">
+  <div class="se-section">
+    <div class="se-title">🔥 Active Sale Products</div>
+    <div class="se-subtitle">Ranked by discount — lead with these in campaigns</div>
+    <div id="saleProducts"></div>
+  </div>
+  <div class="se-section">
+    <div class="se-title">🎉 Key Occasions</div>
+    <div class="se-subtitle">Date-triggered content — plan 3 days in advance</div>
+    <div id="occasionsList"></div>
+  </div>
+  <div class="se-section">
+    <div class="se-title">🎬 Template Distribution</div>
+    <div class="se-subtitle">Usage across all 48 planned reels</div>
+    <div id="tplDist"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="detail-sheet" id="detailSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-inner" id="sheetInner"></div>
+</div>
+
+<script>
+const MONTHS=[
+  {name:'December 2026',year:2026,month:11,start:2},
+  {name:'January 2027',year:2027,month:0,start:5},
+  {name:'February 2027',year:2027,month:1,start:1},
+  {name:'March 2027',year:2027,month:2,start:1}
+];
+
+const TEMPLATE_COLORS={
+  'cinematic-reveal':'#3b82f6','editorial-lookbook':'#8b5cf6',
+  'styling-lifestyle':'#ec4899','colour-collection':'#f59e0b',
+  'product-craftsmanship':'#10b981','sale-tag':'#ef4444',
+  'direct-sales':'#dc2626','three-reasons':'#06b6d4','macro-fabric':'#84cc16'
+};
+const TEMPLATE_LABELS={
+  'cinematic-reveal':'Cinematic Reveal','editorial-lookbook':'Editorial Lookbook',
+  'styling-lifestyle':'Styling & Lifestyle','colour-collection':'Colour Collection',
+  'product-craftsmanship':'Craftsmanship','sale-tag':'Sale Tag',
+  'direct-sales':'Direct Sales Ad','three-reasons':'Three Reasons','macro-fabric':'Macro Fabric'
+};
+const TIPS={
+  'cinematic-reveal':'Shoot on a plain/textured backdrop. Slow reveal from bottom frame. Warm, flattering lighting.',
+  'editorial-lookbook':'High-contrast natural light. Magazine-style framing — try 3/4 and full-body shots.',
+  'styling-lifestyle':'Lifestyle setting — your studio, a café, or home interior. Candid movement encouraged.',
+  'colour-collection':'Show all colour variants side-by-side. Flat lay + on-body combo works beautifully.',
+  'product-craftsmanship':'Close-ups of fabric texture, embroidery, hand-work. Macro if possible. Show the craft.',
+  'sale-tag':'Price must be large and prominent. High contrast background — gold number on dark works best.',
+  'direct-sales':'Full-screen product, bold text overlay. Urgency pacing — 3–4 seconds per scene max.',
+  'three-reasons':'Card-reveal approach. Number each reason visually. Clean, structured, benefit-focused.'
+};
+
+const POSTS=[
+  // DECEMBER 2026
+  {date:'2026-12-14',product:'Peach & Purple Indo-Western Festive Outfit',price:'₹3,990',compareAt:'₹4,100',discount:3,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/peach-purple-indo-western-festive-outfit',template:'styling-lifestyle',objective:'awareness',occasion:'Festive Season Opener',hook:'The perfect festive fit under ₹4K — dare to miss it?',caption:'Start your festive season right. ✨ Handcrafted Indian fusion wear for the woman who moves between traditions effortlessly.\n\n📍 Shop the link in bio.',type:'awareness',bestseller:true},
+  {date:'2026-12-16',product:'Embellished Sleeveless Jacket with Draped Skirt',price:'₹24,000',compareAt:'₹30,000',discount:20,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-draped-saree-with-hand-embroidered-sleeveless-jacket-blouse',template:'sale-tag',objective:'sale',occasion:null,hook:'Our most-loved piece. Now 20% off. How much longer will you wait?',caption:'The bestseller that stopped everyone — now ₹6,000 off. 🖤 Embellished. Draped. Unforgettable.\n\n20% OFF for a limited time. Shop the link in bio.',type:'sale',bestseller:true},
+  {date:'2026-12-19',product:'Black Lycra Net Saree',price:'₹22,000',compareAt:null,discount:0,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-lycra-net-saree-with-a-thin-border-and-tassels',template:'cinematic-reveal',objective:'awareness',occasion:'New Arrival',hook:'New arrival. Drama in every drape.',caption:'Just dropped. 🖤 Black Lycra net with thin border and tassels — the kind of saree that walks into rooms before you do.\n\n✨ Now available. Shop the link in bio.',type:'newArrival',bestseller:false},
+  {date:'2026-12-21',product:'Designer Co-ord Set for Women',price:'₹12,000',compareAt:'₹15,000',discount:20,cat:'Co-ord Set',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/designer-co-ord-set-for-women',template:'three-reasons',objective:'conversion',occasion:null,hook:'3 reasons our co-ord set is your festive shortcut',caption:'No more wardrobe panic. Our designer co-ord set has you covered. ✅ Polished ✅ Festive ✅ 20% OFF right now.\n\nShop the link in bio 🛍️',type:'sale',bestseller:true},
+  {date:'2026-12-23',product:'Royal Blue Corset Saree',price:'₹30,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/royal-blue-corset-saree-with-applique-embroidery-and-draped-satin',template:'editorial-lookbook',objective:'conversion',occasion:'Christmas',hook:'Christmas parties need a saree this blue.',caption:'Appliqué embroidery. Draped satin. The kind of blue that makes rooms go quiet. 💙\n\nYour Christmas party look is sorted. Shop the link in bio.',type:'festive',bestseller:false},
+  {date:'2026-12-26',product:'Navy Blue Gold Foil Print Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/navy-blue-gold-foil-print-shirt-for-women',template:'direct-sales',objective:'sale',occasion:null,hook:'Post-Christmas. Pre-sale. ₹6,500.',caption:'The bestseller that keeps going. ✨ Navy blue × gold foil — handcrafted for Indian women who mean business.\n\n13% OFF. Shop before it\'s gone. Link in bio.',type:'sale',bestseller:true},
+  {date:'2026-12-28',product:"Women's Dress Designer",price:'₹8,999',compareAt:'₹9,999',discount:10,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/womens-dress-designer',template:'styling-lifestyle',objective:'conversion',occasion:'New Year Prep',hook:"New Year's around the corner. Your look isn't ready yet.",caption:'10% OFF on a dress that makes the first night of the year yours. 👗 Handcrafted. Fusion. Statement.\n\nBook yours before Dec 31. Link in bio.',type:'conversion',bestseller:true},
+  {date:'2026-12-30',product:'Designer Indo-Western Corset Lehenga Set',price:'₹42,999',compareAt:'₹45,000',discount:4,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/designer-indo-western-corset-lehenga-set',template:'editorial-lookbook',objective:'awareness',occasion:"New Year's Eve",hook:"Ring in the New Year in something unforgettable.",caption:'The last outfit of the year should be your best. ✨ Corset. Lehenga. Handcrafted in Mumbai.\n\nHappy New Year from Nidhi Jain Kumar. 🎊 Shop the link in bio.',type:'festive',bestseller:true},
+  // JANUARY 2027
+  {date:'2027-01-03',product:'Elegant Ready-to-Wear Designer Saree',price:'₹7,800',compareAt:'₹9,999',discount:22,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/elegant-ready-to-wear-designer-saree',template:'sale-tag',objective:'sale',occasion:'New Year Sale',hook:'New Year. New look. 22% OFF. No excuses.',caption:'The most loved saree at the best price of the year. 👒 Elegant. Ready-to-wear. ₹7,800.\n\nNew Year, New Wardrobe. Shop the link in bio.',type:'sale',bestseller:true},
+  {date:'2027-01-05',product:'Black Chinon Silk Pre-Draped Saree',price:'₹33,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-chinon-silk-pre-stitched-saree-with-hand-embroidered-blouse',template:'product-craftsmanship',objective:'awareness',occasion:'Wedding Season',hook:'Hand-embroidered by our atelier. Ready-to-wear in seconds.',caption:'Months in the making. Yours in minutes. 🖤 Black Chinon silk with layered drape and hand-embroidered blouse.\n\nThis is what wedding-season dressing looks like. Shop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-01-07',product:'Ivory Silk Organza Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/ivory-silk-organza-shirt',template:'colour-collection',objective:'conversion',occasion:null,hook:'Soft. Structured. 13% off. The shirt winter needs.',caption:'Ivory silk organza with magenta hydrangea embroidery. 🌸 Feminine, fusion, flawless.\n\n13% OFF. Available in multiple embroidery options. Link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-01-10',product:'Parrot Green Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/parrot-green-crepe-bandhani-shirt-for-women',template:'colour-collection',objective:'conversion',occasion:'Pongal / Lohri Prep',hook:'Fresh green for the harvest festival season 🌾',caption:'Parrot green. Hand block foil print. Bandhani texture. 🌿 Get your Lohri/Pongal/Sankranti look ready — and 13% off makes it even sweeter.\n\nShop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-01-12',product:"Women's Maroon Crepe Bandhani Foil Print Shirt",price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-foil-print-shirt',template:'colour-collection',objective:'conversion',occasion:null,hook:'Maroon. Block foil. Handcrafted for her.',caption:'Maroon crepe bandhani with hand block foil print. ❤️ Artisan-made in India. 13% OFF.\n\nColour your wardrobe the right way. Shop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-01-14',product:'Orange Lehenga Saree',price:'₹30,000',compareAt:null,discount:0,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/orange-lehenga-saree-crepe-silk-with-hand-embroidered-halter-blouse',template:'editorial-lookbook',objective:'conversion',occasion:'Makar Sankranti',hook:'Celebrate Sankranti in orange that speaks for itself.',caption:'Makar Sankranti calls for colour. 🌅 Orange crepe silk lehenga saree with hand-embroidered halter blouse — celebrate the harvest festival in something extraordinary.\n\nShop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-01-17',product:'Rani Pink Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/rani-pink-crepe-bandhani-shirt-for-women',template:'colour-collection',objective:'awareness',occasion:null,hook:'Rani Pink. Because some colours need no reason.',caption:'Hand block foil print on crepe bandhani. 🩷 Each shirt is a craft — made by artisans, designed for Indian women.\n\n13% OFF. Shop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-01-19',product:'Designer Indo-Western Corset Lehenga Set',price:'₹42,999',compareAt:'₹45,000',discount:4,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/designer-indo-western-corset-lehenga-set',template:'product-craftsmanship',objective:'conversion',occasion:'Wedding Season',hook:"The lehenga your wedding guests won't stop talking about.",caption:"India's most wearable luxury. ✨ Corset lehenga. Indo-western. Handcrafted in Wadala, Mumbai.\n\nWedding season is here. Book a studio visit. Link in bio.",type:'conversion',bestseller:true},
+  {date:'2027-01-21',product:'Steel Grey Crepe Silk Saree',price:'₹25,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/steel-grey-crepe-silk-saree',template:'cinematic-reveal',objective:'awareness',occasion:null,hook:'Understated. Unmistakable.',caption:'Steel grey crepe silk. Ready-to-wear. The quiet confidence piece every wardrobe needs. 🩶\n\nShop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-01-24',product:'Best Saree Designer in Wadala Mumbai',price:'₹6,430',compareAt:'₹6,700',discount:4,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/best-saree-designer-in-wadala-mumbai',template:'sale-tag',objective:'sale',occasion:null,hook:"Mumbai's best saree at Mumbai's best price.",caption:"The city says best. We say come find out. 🏙️ ₹6,430 — now 4% off.\n\nShop the link in bio.",type:'sale',bestseller:true},
+  {date:'2027-01-26',product:'Ready-to-Wear Designer Saree with Hand-Embroidered Blouse',price:'₹35,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/ready-to-wear-designer-saree-with-hand-embroidered-blouse',template:'editorial-lookbook',objective:'awareness',occasion:'Republic Day',hook:"India's favourite garment, by India's finest hands.",caption:'On this Republic Day, wear something made in India 🇮🇳 — by Indian artisans, for Indian women who love Indian fashion.\n\nHandcrafted in Wadala, Mumbai. Shop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-01-28',product:'Black Multi Colour Corset with Drape Skirt',price:'₹18,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-lycra-net-pre-stitched-saree-with-hand-embroidered-corset-blouse',template:'colour-collection',objective:'conversion',occasion:null,hook:'Bold. Contemporary. Very you.',caption:'Black base. Multi-colour corset. Drape skirt. 🖤 Contemporary Indian fashion for the woman who breaks rules.\n\nShop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-01-31',product:'Black Gold Foil Print Mother-Daughter Shirt',price:'₹12,000',compareAt:null,discount:0,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-gold-foil-print-mother',template:'styling-lifestyle',objective:'awareness',occasion:null,hook:'Style runs in the family.',caption:'Black and gold foil print for a mother-daughter moment that photographs beautifully. 🖤✨\n\nFashion is love language. Shop the link in bio.',type:'awareness',bestseller:false},
+  // FEBRUARY 2027
+  {date:'2027-02-01',product:'Lehenga Boutique — Elegant Traditional Attire',price:'₹25,191',compareAt:'₹27,000',discount:7,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/lehenga-boutique-elegant-traditional-attire',template:'editorial-lookbook',objective:'conversion',occasion:'Wedding Guest Season',hook:'The wedding guest look is taken care of.',caption:'Traditional. Elegant. 7% off. 🌸 This lehenga is everything a wedding guest should walk in wearing.\n\nShop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-02-03',product:'Trendy Skirt Set for Women and Girls',price:'₹20,000',compareAt:'₹21,999',discount:9,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/trendy-skirt-set-for-women-and-girls',template:'three-reasons',objective:'conversion',occasion:null,hook:'3 ways to style your skirt set this season.',caption:'Style it one way. Then another. Then another. 👗 Our trendy skirt set transitions from casual to festive effortlessly.\n\n9% OFF. Shop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-02-06',product:'Black Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-crepe-bandhani-shirt-for-women',template:'direct-sales',objective:'sale',occasion:null,hook:'Limited stock. Unlimited style. ₹6,500.',caption:'Black. Bandhani. Hand block foil print. 🖤 The shirt that never runs out of compliments — but it will run out of stock.\n\n13% OFF. Shop the link in bio.',type:'sale',bestseller:false},
+  {date:'2027-02-08',product:'Black Lycra Net Saree',price:'₹22,000',compareAt:null,discount:0,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-lycra-net-saree-with-a-thin-border-and-tassels',template:'cinematic-reveal',objective:'awareness',occasion:"Valentine's Week",hook:"Valentine's night. Dressed to perfection.",caption:"Black lycra net. Thin border. Tassels. 🖤 The saree that makes a statement before you say a word.\n\nPerfect for Valentine's week plans. Shop the link in bio.",type:'awareness',bestseller:false},
+  {date:'2027-02-10',product:'Embellished Sleeveless Jacket with Draped Skirt',price:'₹24,000',compareAt:'₹30,000',discount:20,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-draped-saree-with-hand-embroidered-sleeveless-jacket-blouse',template:'sale-tag',objective:'sale',occasion:"Valentine's Week Sale",hook:'Still here. Still 20% off. Still gorgeous.',caption:"Embellished. Sleeveless. Draped. Everything love looks like in fashion. 💕\n\nValentine's Week — 20% OFF on our bestseller. Shop the link in bio.",type:'sale',bestseller:true},
+  {date:'2027-02-13',product:'Rani Pink Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/rani-pink-crepe-bandhani-shirt-for-women',template:'colour-collection',objective:'conversion',occasion:"Valentine's Eve",hook:"Pink was made for her. ₹6,500.",caption:"Happy Valentine's season! 🩷 Rani pink crepe bandhani — handcrafted for the woman who loves colour and craft equally.\n\n13% OFF. Shop the link in bio.",type:'festive',bestseller:false},
+  {date:'2027-02-14',product:'Peach & Purple Indo-Western Festive Outfit',price:'₹3,990',compareAt:'₹4,100',discount:3,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/peach-purple-indo-western-festive-outfit',template:'styling-lifestyle',objective:'conversion',occasion:"Valentine's Day",hook:"Celebrate love in something that feels as good as it looks.",caption:"Happy Valentine's Day! 💕 Peach meets purple in this Indo-western fusion that feels like a soft February morning.\n\nHandcrafted. Festive. ₹3,990. Shop the link in bio.",type:'festive',bestseller:true},
+  {date:'2027-02-15',product:'Navy Blue Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/navy-blue-crepe-bandhani-shirt-for-women',template:'colour-collection',objective:'awareness',occasion:null,hook:'The handcraft story behind every blue shirt.',caption:'Navy blue. Hand block foil print. Bandhani texture. 💙 Each print is a unique artisan impression — no two are exactly alike.\n\n13% OFF. Shop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-02-17',product:"Women's Dress Designer",price:'₹8,999',compareAt:'₹9,999',discount:10,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/womens-dress-designer',template:'styling-lifestyle',objective:'conversion',occasion:null,hook:'From 9AM to festive night — one dress handles everything.',caption:'The designer dress that refuses to be just one thing. 👗 Effortless. Chic. 10% OFF.\n\nShop the link in bio.',type:'conversion',bestseller:true},
+  {date:'2027-02-20',product:'Designer Co-ord Set for Women',price:'₹12,000',compareAt:'₹15,000',discount:20,cat:'Co-ord Set',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/designer-co-ord-set-for-women',template:'direct-sales',objective:'sale',occasion:null,hook:'Co-ord obsession? Same. ₹12,000 only.',caption:'Matching done right. 🤍 Designer co-ord set for Indian women — zero effort, maximum impact.\n\n20% OFF. Shop the link in bio.',type:'sale',bestseller:true},
+  {date:'2027-02-22',product:'Orange Lehenga Saree',price:'₹30,000',compareAt:null,discount:0,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/orange-lehenga-saree-crepe-silk-with-hand-embroidered-halter-blouse',template:'editorial-lookbook',objective:'conversion',occasion:'Mahashivratri',hook:'Festival-ready. The orange that blesses every occasion.',caption:'Mahashivratri 🕉️ — dressed in saffron and silk. Orange crepe lehenga saree with hand-embroidered halter blouse.\n\nFor every festival that matters. Shop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-02-24',product:'Royal Blue Corset Saree',price:'₹30,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/royal-blue-corset-saree-with-applique-embroidery-and-draped-satin',template:'cinematic-reveal',objective:'awareness',occasion:null,hook:'Bold enough for every occasion.',caption:'Royal blue. Appliqué embroidery. Draped satin. 💙 The corset saree that commands a room.\n\nShop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-02-27',product:'Steel Grey Crepe Silk Saree',price:'₹25,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/steel-grey-crepe-silk-saree',template:'editorial-lookbook',objective:'awareness',occasion:null,hook:'Quiet luxury. Loud presence.',caption:'Steel grey. Crepe silk. Ready-to-wear. 🩶 For the woman who doesn\'t need to be loud to be noticed.\n\nShop the link in bio.',type:'awareness',bestseller:false},
+  // MARCH 2027
+  {date:'2027-03-01',product:'Parrot Green Crepe Bandhani Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/parrot-green-crepe-bandhani-shirt-for-women',template:'colour-collection',objective:'sale',occasion:'Holi Season',hook:'Colour yourself happy this Holi 🎨',caption:'Holi special! 🌈 Parrot green bandhani shirt — hand block foil print, artisan-made, festival-ready.\n\n13% OFF for the season of colour. Shop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-03-03',product:"Women's Dress Designer",price:'₹8,999',compareAt:'₹9,999',discount:10,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/womens-dress-designer',template:'styling-lifestyle',objective:'conversion',occasion:null,hook:'Spring into style. The dress that moves with you.',caption:'March mornings call for a fresh wardrobe moment. 🌸 Women\'s dress designer — fusion, festive, fabulous.\n\n10% OFF. Shop the link in bio.',type:'conversion',bestseller:true},
+  {date:'2027-03-06',product:"Women's Maroon Crepe Bandhani Foil Print Shirt",price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-foil-print-shirt',template:'direct-sales',objective:'sale',occasion:null,hook:'Weekend steal. ₹6,500 of pure handcraft.',caption:'Maroon bandhani. Gold foil print. Hand block. 🖤 Limited stock — snag it before Monday.\n\n13% OFF. Weekend sale. Shop the link in bio.',type:'sale',bestseller:false},
+  {date:'2027-03-08',product:'Designer Co-ord Set for Women',price:'₹12,000',compareAt:'₹15,000',discount:20,cat:'Co-ord Set',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/designer-co-ord-set-for-women',template:'three-reasons',objective:'awareness',occasion:"International Women's Day",hook:'For the woman who wears her power.',caption:"Happy Women's Day! 💪 3 reasons our co-ord set is made for the women who make things happen.\n\n20% OFF. Because today, YOU come first. Shop the link in bio.",type:'festive',bestseller:true},
+  {date:'2027-03-10',product:'Black Chinon Silk Pre-Draped Saree',price:'₹33,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-chinon-silk-pre-stitched-saree-with-hand-embroidered-blouse',template:'product-craftsmanship',objective:'awareness',occasion:null,hook:'The craft that takes months. The look that takes seconds.',caption:'Black Chinon silk. Layered. Pre-draped. Hand-embroidered blouse. 🖤 This is what artisan fashion from Wadala looks like.\n\nShop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-03-13',product:'Black Gold Foil Print Mother-Daughter Shirt',price:'₹12,000',compareAt:null,discount:0,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-gold-foil-print-mother',template:'styling-lifestyle',objective:'awareness',occasion:null,hook:"Hers & hers. The best kind of matching.",caption:'Match with your mother, your daughter, your best friend. 🖤✨ Black gold foil print — handcrafted twinning.\n\nShop the link in bio.',type:'awareness',bestseller:false},
+  {date:'2027-03-15',product:'Ready-to-Wear Designer Saree with Hand-Embroidered Blouse',price:'₹35,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/ready-to-wear-designer-saree-with-hand-embroidered-blouse',template:'product-craftsmanship',objective:'conversion',occasion:'Wedding Season Peak',hook:'Wedding season is here. The saree is ready. Are you?',caption:'Hand-embroidered blouse. Pre-stitched drape. Ready-to-wear in minutes. 💍 Peak wedding season calls for peak fashion.\n\nBook your studio appointment. Link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-03-17',product:'Lehenga Boutique — Elegant Traditional Attire',price:'₹25,191',compareAt:'₹27,000',discount:7,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/lehenga-boutique-elegant-traditional-attire',template:'editorial-lookbook',objective:'conversion',occasion:'Wedding Guest Season',hook:'The wedding guest look that gets remembered longer than the vows.',caption:'Traditional. Timeless. 7% off. 🌸 Show up to every wedding this season in a lehenga from Nidhi Jain Kumar.\n\nShop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-03-20',product:'Trendy Skirt Set for Women and Girls',price:'₹20,000',compareAt:'₹21,999',discount:9,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/trendy-skirt-set-for-women-and-girls',template:'colour-collection',objective:'awareness',occasion:'Holi Weekend',hook:'Spring palette. Summer vibes. Skirt-set confidence.',caption:'The skirt set that transitions from spring mornings to festive evenings. 🌸 Fresh colours, fusion silhouette.\n\n9% OFF. Shop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-03-22',product:'Peach & Purple Indo-Western Festive Outfit',price:'₹3,990',compareAt:'₹4,100',discount:3,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/peach-purple-indo-western-festive-outfit',template:'direct-sales',objective:'sale',occasion:null,hook:'Entry-level luxury. ₹3,990. No compromises.',caption:'Who says luxury has to be expensive? 🍑💜 Our Indo-western festive outfit — artisan-made, festival-ready, under ₹4,000.\n\nShop the link in bio.',type:'sale',bestseller:true},
+  {date:'2027-03-24',product:'Ivory Silk Organza Shirt',price:'₹6,500',compareAt:'₹7,500',discount:13,cat:'Indo Western',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/ivory-silk-organza-shirt',template:'colour-collection',objective:'conversion',occasion:null,hook:'Soft as spring, structured as intent.',caption:'Ivory silk organza with magenta hydrangea embroidery. 🌸 The spring shirt your wardrobe has been waiting for.\n\n13% OFF. Shop the link in bio.',type:'conversion',bestseller:false},
+  {date:'2027-03-27',product:'Orange Lehenga Saree',price:'₹30,000',compareAt:null,discount:0,cat:'Lehenga',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/orange-lehenga-saree-crepe-silk-with-hand-embroidered-halter-blouse',template:'editorial-lookbook',objective:'conversion',occasion:'Gudi Padwa',hook:'Usher in the Marathi New Year. In orange.',caption:'Gudi Padwa 🌅 — the most auspicious colour is orange, and no one wears it like this. Crepe silk lehenga saree with hand-embroidered halter blouse.\n\nShop the link in bio.',type:'festive',bestseller:false},
+  {date:'2027-03-29',product:'Elegant Ready-to-Wear Designer Saree',price:'₹7,800',compareAt:'₹9,999',discount:22,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/elegant-ready-to-wear-designer-saree',template:'sale-tag',objective:'sale',occasion:'End of Season Sale',hook:'End of season. Best price of the year. 22% OFF.',caption:'Our most elegant saree at the season\'s lowest price. 👒 Grab it before April hits.\n\n22% OFF. End of season sale. Shop the link in bio.',type:'sale',bestseller:true},
+  {date:'2027-03-31',product:'Black Multi Colour Corset with Drape Skirt',price:'₹18,000',compareAt:null,discount:0,cat:'Designer Saree',url:'https://id.vyaparify.com/nidhi-jain-kumar/product/black-lycra-net-pre-stitched-saree-with-hand-embroidered-corset-blouse',template:'colour-collection',objective:'conversion',occasion:null,hook:'Bold. Contemporary. Very you.',caption:'Black base. Multi-colour corset. Drape skirt. 🖤 Contemporary Indian fashion for the woman who breaks the mould.\n\nShop the link in bio.',type:'conversion',bestseller:false},
+];
+
+const SALE_PRODUCTS=[
+  {name:'Elegant Ready-to-Wear Designer Saree',discount:22,price:'₹7,800',compareAt:'₹9,999',cat:'Designer Saree'},
+  {name:'Embellished Sleeveless Jacket with Draped Skirt',discount:20,price:'₹24,000',compareAt:'₹30,000',cat:'Designer Saree'},
+  {name:'Designer Co-ord Set for Women',discount:20,price:'₹12,000',compareAt:'₹15,000',cat:'Co-ord Set'},
+  {name:"Women's Dress Designer",discount:10,price:'₹8,999',compareAt:'₹9,999',cat:'Indo Western'},
+  {name:'Trendy Skirt Set for Women and Girls',discount:9,price:'₹20,000',compareAt:'₹21,999',cat:'Lehenga'},
+  {name:'Lehenga Boutique — Elegant Traditional Attire',discount:7,price:'₹25,191',compareAt:'₹27,000',cat:'Lehenga'},
+  {name:'Navy Blue Gold Foil Print Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Parrot Green Crepe Bandhani Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Rani Pink Crepe Bandhani Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Black Crepe Bandhani Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Navy Blue Crepe Bandhani Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Ivory Silk Organza Shirt',discount:13,price:'₹6,500',compareAt:'₹7,500',cat:'Indo Western'},
+  {name:'Best Saree Designer in Wadala Mumbai',discount:4,price:'₹6,430',compareAt:'₹6,700',cat:'Designer Saree'},
+  {name:'Designer Indo-Western Corset Lehenga Set',discount:4,price:'₹42,999',compareAt:'₹45,000',cat:'Lehenga'},
+  {name:'Peach & Purple Indo-Western Festive Outfit',discount:3,price:'₹3,990',compareAt:'₹4,100',cat:'Indo Western'},
+];
+
+const OCCASIONS=[
+  {day:25,month:'Dec',name:'Christmas',rec:'Royal Blue Corset Saree — festive party dressing'},
+  {day:31,month:'Dec',name:"New Year's Eve",rec:'Designer Corset Lehenga Set — headline statement piece'},
+  {day:14,month:'Jan',name:'Makar Sankranti',rec:'Orange Lehenga Saree — saffron colours, traditional occasion'},
+  {day:26,month:'Jan',name:'Republic Day',rec:'Ready-to-Wear Designer Saree — made-in-India narrative'},
+  {day:14,month:'Feb',name:"Valentine's Day",rec:'Rani Pink Bandhani Shirt + Peach Indo-Western — romantic palette'},
+  {day:22,month:'Feb',name:'Mahashivratri',rec:'Orange Lehenga Saree — saffron festival dressing'},
+  {day:8,month:'Mar',name:"International Women's Day",rec:'Designer Co-ord Set — power dressing narrative'},
+  {day:20,month:'Mar',name:'Holi Weekend',rec:'Parrot Green Bandhani Shirt — colour-of-the-season theme'},
+  {day:28,month:'Mar',name:'Gudi Padwa',rec:'Orange Lehenga Saree — Marathi New Year festive'},
+];
+
+let currentView='calendar';
+const postByDate={};
+POSTS.forEach(p=>{ postByDate[p.date]=p; });
+
+function showView(v){
+  currentView=v;
+  document.querySelectorAll('.view-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&v==='calendar')||(i===1&&v==='sale')));
+  document.getElementById('calendarView').style.display=v==='calendar'?'block':'none';
+  document.getElementById('saleView').style.display=v==='sale'?'block':'none';
+  if(v==='sale') renderSaleEngine();
+}
+
+function showMonth(idx){
+  document.querySelectorAll('.month-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  renderCalendar(idx);
+}
+
+function renderCalendar(idx){
+  const m=MONTHS[idx];
+  const grid=document.getElementById('calGrid');
+  const daysInMonth=new Date(m.year,m.month+1,0).getDate();
+  let html='';
+  for(let i=0;i<m.start;i++) html+=`<div class="cal-cell empty"></div>`;
+  const today=new Date();
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${m.year}-${String(m.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const post=postByDate[dateStr];
+    const isToday=today.getFullYear()===m.year&&today.getMonth()===m.month&&today.getDate()===d;
+    if(post){
+      const tColor=TEMPLATE_COLORS[post.template]||'#888';
+      html+=`<div class="cal-cell"><div class="cal-day has-post${isToday?' today':''}" onclick="openSheet('${dateStr}')">
+        <div class="cal-date">${d}</div>
+        <div class="post-tile">
+          <div class="post-dot ${post.type}"></div>
+          <div class="post-name">${post.product}</div>
+          <div class="post-tpl" style="color:${tColor}">${TEMPLATE_LABELS[post.template]||post.template}</div>
+        </div>
+        ${post.occasion?'<div class="occasion-pip"></div>':''}
+      </div></div>`;
+    } else {
+      html+=`<div class="cal-cell"><div class="cal-day${isToday?' today':''}"><div class="cal-date">${d}</div></div></div>`;
+    }
+  }
+  grid.innerHTML=html;
+}
+
+function openSheet(dateStr){
+  const p=postByDate[dateStr];
+  if(!p) return;
+  const d=new Date(dateStr+'T00:00:00');
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dateLabel=`${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  const tColor=TEMPLATE_COLORS[p.template]||'#888';
+  const tLabel=TEMPLATE_LABELS[p.template]||p.template;
+  const typeBadge=p.type==='sale'?'sale-b':p.type==='festive'?'festive-b':p.type==='newArrival'?'newArrival-b':p.type==='conversion'?'conversion-b':'awareness-b';
+  const typeLabel=p.type==='newArrival'?'New Arrival':p.type.charAt(0).toUpperCase()+p.type.slice(1);
+  let badges=`<span class="badge ${typeBadge}">${typeLabel}</span>`;
+  if(p.bestseller) badges+=`<span class="badge gold-b">★ Bestseller</span>`;
+  if(p.occasion) badges+=`<span class="badge gold-b">🎉 ${p.occasion}</span>`;
+  if(p.discount>0) badges+=`<span class="badge sale-b">${p.discount}% OFF</span>`;
+  const pricing=p.compareAt
+    ?`<span class="price-main">${p.price}</span><span class="price-compare">${p.compareAt}</span><span class="discount-pct">Save ${p.discount}%</span>`
+    :`<span class="price-main">${p.price}</span>`;
+  const tips=TIPS[p.template]||'Focus on the product. Clean background. Good natural light.';
+  document.getElementById('sheetInner').innerHTML=`
+    <div class="sheet-date">${dateLabel}</div>
+    <div class="sheet-badges">${badges}</div>
+    <div class="sheet-product">${p.product}</div>
+    <div class="sheet-pricing">${pricing}</div>
+    <div class="sheet-section"><div class="section-label">AI Hook</div><div class="hook-text">"${p.hook}"</div></div>
+    <div class="sheet-section">
+      <div class="section-label">Caption</div>
+      <div class="caption-box">
+        <div class="caption-text">${p.caption}</div>
+        <button class="copy-btn" id="copyBtn" onclick="copyCaption(${JSON.stringify(p.caption)})">Copy Caption</button>
+      </div>
+    </div>
+    <div class="sheet-section"><div class="section-label">Remotion Template</div>
+      <div class="tpl-row"><div class="tpl-dot" style="background:${tColor}"></div>
+        <div><div class="tpl-name">${tLabel}</div><div class="tpl-obj">Objective: ${p.objective}</div></div>
+      </div>
+    </div>
+    <div class="sheet-section"><div class="section-label">Filming Tips</div><div class="tips-text">${tips}</div></div>
+    <a href="${p.url}" target="_blank" style="display:block;text-align:center;padding:11px;background:rgba(200,169,78,.12);border:1px solid rgba(200,169,78,.3);border-radius:8px;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;margin-bottom:10px;">View Product Page ↗</a>
+    <button class="close-sheet" onclick="closeSheet()">Close</button>
+  `;
+  document.getElementById('detailSheet').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function copyCaption(text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    if(btn){btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy Caption';btn.classList.remove('copied');},2000);}
+  }).catch(()=>{});
+}
+
+function closeSheet(){
+  document.getElementById('detailSheet').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function renderSaleEngine(){
+  const sp=document.getElementById('saleProducts');
+  sp.innerHTML=[...SALE_PRODUCTS].sort((a,b)=>b.discount-a.discount).map(p=>`
+    <div class="product-sale-card">
+      <div><div class="psc-discount">${p.discount}%</div><div class="psc-off">off</div></div>
+      <div class="psc-info"><div class="psc-name">${p.name}</div>
+        <div class="psc-prices"><span class="now">${p.price}</span><span style="text-decoration:line-through">${p.compareAt}</span></div>
+      </div>
+      <div class="psc-cat">${p.cat}</div>
+    </div>`).join('');
+  document.getElementById('occasionsList').innerHTML=OCCASIONS.map(o=>`
+    <div class="occasion-card">
+      <div class="occ-date-block"><div class="occ-day">${o.day}</div><div class="occ-month">${o.month}</div></div>
+      <div><div class="occ-name">${o.name}</div><div class="occ-rec">→ ${o.rec}</div></div>
+    </div>`).join('');
+  const tplCounts={};
+  POSTS.forEach(p=>{ tplCounts[p.template]=(tplCounts[p.template]||0)+1; });
+  const tplArr=Object.entries(tplCounts).sort((a,b)=>b[1]-a[1]);
+  const max=tplArr[0][1];
+  document.getElementById('tplDist').innerHTML=tplArr.map(([t,c])=>`
+    <div class="tpl-bar-row">
+      <div class="tpl-bar-label" style="color:${TEMPLATE_COLORS[t]||'#888'}">${TEMPLATE_LABELS[t]||t}</div>
+      <div class="tpl-bar-track"><div class="tpl-bar-fill" style="width:${Math.round(c/max*100)}%;background:${TEMPLATE_COLORS[t]||'#888'}"></div></div>
+      <div class="tpl-bar-count">${c}</div>
+    </div>`).join('');
+}
+
+renderCalendar(0);
+</script>
+</body>
+</html>
