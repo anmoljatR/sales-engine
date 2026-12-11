@@ -1,0 +1,10 @@
+[build]
+  base = "vyaparify-reel-engine"
+  command = ""
+  publish = "public"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
