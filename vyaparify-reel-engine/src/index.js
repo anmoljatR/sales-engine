@@ -13,6 +13,7 @@ async function start(overrides = {}) {
   for (const dir of [config.dataDir, config.outputDir, config.workDir]) {
     await fs.mkdir(dir, {recursive: true});
   }
+  await require('./deployment/snapshot').restoreSnapshot(config);
   await store.load();
   engine.recoverPending();
   queue.start();

@@ -466,7 +466,7 @@
       $('key').focus();
       return;
     }
-    api('GET', '/campaigns/' + campaignId).then(function (c) { state = c; banner('', false); render(); })
+    api('GET', '/campaigns/' + campaignId).then(function (c) { state = c; $('storageNotice').textContent = c.storageNotice || ''; $('storageNotice').hidden = !c.storageNotice; banner('', false); render(); })
       .catch(function (e) { banner(e.message, true); });
   }
 

@@ -62,6 +62,11 @@ function createApp({engine, store, config, logger, campaigns}) {
 
   const v1 = express.Router();
   v1.use(createAuthMiddleware(store));
+  v1.use((req, res, next) => {
+    const renders = req.method === 'POST' && (['/previews', '/videos', '/campaigns'].includes(req.path) || req.path.endsWith('/regenerate-media'));
+    if (config.snapshotPreview && renders) return res.status(503).json({error: {code: 'PREVIEW_RENDER_DISABLED', message: 'Media rendering is unavailable on this free campaign preview. Existing media, copy editing, approvals and export remain available.'}});
+    next();
+  });
 
   v1.get('/templates', (req, res) => res.json({data: engine.listTemplates()}));
   v1.get('/templates/:id', (req, res) => res.json(engine.getTemplate(req.params.id)));

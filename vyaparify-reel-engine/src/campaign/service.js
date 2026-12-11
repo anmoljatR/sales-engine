@@ -320,6 +320,7 @@ class CampaignService {
     const costUsd = c.assets.reduce((s, a) => s + (a.costUsd || 0), 0);
     return {
       id: c.id,
+      storageNotice: this.c.config.snapshotPreview ? 'Free preview: edits and approvals reset when the server restarts. Export approved content before leaving. Media regeneration is unavailable on this preview.' : null,
       merchantId: c.merchantId,
       productId: c.productId,
       videoContentId: c.videoContentId,

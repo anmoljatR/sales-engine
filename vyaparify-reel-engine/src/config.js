@@ -38,6 +38,7 @@ function loadConfig(env = process.env) {
     host: readString(env, 'HOST', '0.0.0.0'),
     port,
     publicBaseUrl,
+    snapshotPreview: readBool(env, 'CAMPAIGN_SNAPSHOT_PREVIEW', false),
     // Remotion fetches assets from this base URL during rendering. It is the
     // same process, so loopback is correct unless the renderer runs elsewhere.
     renderAssetBaseUrl: readString(env, 'RENDER_ASSET_BASE_URL', `http://127.0.0.1:${port}`).replace(/\/+$/, ''),
