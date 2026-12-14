@@ -6,6 +6,7 @@ const {isRetryable, TransientError} = require('../errors');
 const {newRenderToken} = require('./ids');
 const {estimateComputeCostUsd} = require('./metrics');
 const {FPS} = require('../templates/shared/timing');
+const {FORMATS, formatSpec} = require('../formats/formats');
 
 const TERMINAL = new Set(['completed', 'failed', 'cancelled', 'approved']);
 
@@ -70,10 +71,15 @@ class RenderWorker {
       stage = 'rendering';
       const rendering = this._patch(collection, id, {status: 'rendering', progress: 0});
       if (!isPreview) this._notify(rendering, 'video.rendering');
-      const outputPath = path.join(workDir, isPreview ? 'preview.png' : 'output.mp4');
+      if (isPreview && record.format === 'marketing') {
+        await this._renderFormats({id, record, inputProps, workDir, startedAt, prepareMs});
+        return;
+      }
+      const videoPreview = isPreview && record.format === 'video';
+      const outputPath = path.join(workDir, isPreview && !videoPreview ? 'preview.png' : 'output.mp4');
       const renderStart = this.now();
       let lastReported = -1;
-      const renderJob = isPreview
+      const renderJob = isPreview && !videoPreview
         ? this.renderer.still({
             templateId: record.templateId,
             inputProps,
@@ -92,11 +98,11 @@ class RenderWorker {
               }
             },
           });
-      await withTimeout(renderJob, this.config.render.timeoutMs, 'render timed out');
+      const renderResult = await withTimeout(renderJob, this.config.render.timeoutMs, 'render timed out');
       const renderMs = this.now() - renderStart;
 
       let verifiedDurationSec = null;
-      if (!isPreview) {
+      if (!isPreview || videoPreview) {
         verifiedDurationSec = await this._verifyDuration(outputPath, record.durationSeconds);
       }
 
@@ -104,18 +110,26 @@ class RenderWorker {
       this._patch(collection, id, {status: 'uploading', progress: 1});
       const uploadStart = this.now();
       const storageKey = isPreview
-        ? `${record.merchantId}/previews/${id}.png`
+        ? `${record.merchantId}/previews/${id}.${videoPreview ? 'mp4' : 'png'}`
         : `${record.merchantId}/${record.contentId}.mp4`;
       const stored = await this.storage.put({
         key: storageKey,
         filePath: outputPath,
-        contentType: isPreview ? 'image/png' : 'video/mp4',
+        contentType: isPreview && !videoPreview ? 'image/png' : 'video/mp4',
       });
       const uploadMs = this.now() - uploadStart;
 
+      let posterUrl = null;
+      if (videoPreview) {
+        const poster = path.join(workDir, 'poster.png');
+        await this.renderer.still({templateId: record.templateId, inputProps, outputPath: poster, frame: Math.round(record.durationSeconds * FPS * (record.previewAt ?? 0.45))});
+        const image = await this.storage.put({key: record.merchantId + '/previews/' + id + '.png', filePath: poster, contentType: 'image/png'});
+        posterUrl = image.url;
+      }
       const totalMs = this.now() - startedAt;
       const metrics = {
         queueWaitMs,
+        resourceUsage: renderResult?.resourceUsage || null,
         prepareMs,
         renderMs,
         uploadMs,
@@ -131,6 +145,7 @@ class RenderWorker {
         status: 'completed',
         progress: 1,
         outputUrl: stored.url,
+        posterUrl,
         storageKey: stored.key,
         metrics,
         error: null,
@@ -144,6 +159,42 @@ class RenderWorker {
     } finally {
       await fsp.rm(workDir, {recursive: true, force: true}).catch(() => {});
     }
+  }
+
+  // Every static marketing format of one template, stored together as one preview
+  // that a person approves. No video is rendered here.
+  async _renderFormats({id, record, inputProps, workDir, startedAt, prepareMs}) {
+    const items = Object.entries(FORMATS).flatMap(([format, spec]) =>
+      Array.from({length: spec.slides || 1}, (_, slide) => {
+        const name = spec.slides ? `${format}-${slide + 1}` : format;
+        return {name, format, slide, ...formatSpec(format, record.templateId), templateId: 'template-format', inputProps: {...inputProps, format, slide}, outputPath: path.join(workDir, `${name}.png`)};
+      }),
+    );
+    const renderStart = this.now();
+    const render = this.renderer.stills
+      ? this.renderer.stills({items: items.map(({templateId, inputProps: props, outputPath}) => ({templateId, inputProps: props, outputPath}))})
+      : (async () => {
+          for (const item of items) await this.renderer.still({...item, frame: 0});
+        })();
+    await withTimeout(render, this.config.render.timeoutMs, 'format render timed out');
+    const renderMs = this.now() - renderStart;
+    const assets = [];
+    let outputBytes = 0;
+    for (const item of items) {
+      const stored = await this.storage.put({key: `${record.merchantId}/previews/${id}-${item.name}.png`, filePath: item.outputPath, contentType: 'image/png'});
+      outputBytes += stored.bytes;
+      assets.push({name: item.name, format: item.format, width: item.width, height: item.height, url: stored.url});
+    }
+    this._patch('previews', id, {
+      status: 'completed',
+      progress: 1,
+      assets,
+      outputUrl: assets[0].url,
+      metrics: {prepareMs, renderMs, totalMs: this.now() - startedAt, outputBytes},
+      error: null,
+      completedAt: iso(this.now()),
+    });
+    this.logger.info('marketing formats completed', {id, count: assets.length, renderMs});
   }
 
   async _verifyDuration(file, expectedSeconds) {

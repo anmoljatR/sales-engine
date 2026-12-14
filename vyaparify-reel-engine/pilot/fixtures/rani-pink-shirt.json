@@ -5,7 +5,7 @@
     "retrievedAt": "2026-12-10",
     "stockStatus": "In Stock (product level; no per-size stock shown on the storefront)",
     "priceNote": "'From ₹6,500'; XL and XXL priced at ₹7,500 (storefront text)",
-    "mediaNote": "Only one product photograph is published on the product page"
+    "mediaNote": "One genuine model photograph; reused as hero and look. Detail views are crops of this same photograph, not additional source assets."
   },
   "merchantId": "nidhi-jain-kumar",
   "businessName": "Nidhi Jain Kumar",
@@ -20,7 +20,7 @@
   },
   "productId": "67403",
   "product": {
-    "name": "Rani Pink Crepe Bandhani Shirt for Women",
+    "name": "Bandhani Shirt for Women",
     "description": "Crepe shirt in rani pink, hand block printed with gold foil in a Bandhani diamond pattern. Made to order in small batches at the Wadala, Mumbai studio.",
     "features": [
       "Hand block gold foil Bandhani diamond print",
@@ -41,10 +41,23 @@
       },
       {
         "url": "https://i-media.vyaparify.com/vcards/products/321376/product_1790765809_6abceaf1506e8.webp",
-        "role": "detail"
+        "role": "look"
       }
     ],
-    "videos": []
+    "videos": [],
+    "facts": {
+      "sizes": "S to XXL, up to a 52-inch bust",
+      "xlPricing": "XL and XXL priced at ₹7,500",
+      "dispatch": "Made to order in small batches; ships in 2–3 weeks",
+      "shipping": "Flat ₹200 shipping across India",
+      "studio": "Wadala, Mumbai",
+      "whatsapp": "+91 97028 88821",
+      "storefront": "https://id.vyaparify.com/nidhi-jain-kumar",
+      "source": "Storefront product page for the Rani Pink Crepe Bandhani Shirt for Women, retrieved 2026-12-10",
+      "about": "Nidhi Jain Kumar is a fashion designer in Wadala, Mumbai, known for Indian fusion wear with modern cuts. Shop designer sarees, lehengas, indo-western outfits, co-ord sets and foil-print shirts online, or request a bespoke outfit made to your measurements.",
+      "related": "Orange Crepe Bandhani Shirt for Women in Hand Block Foil Print|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/orange-crepe-bandhani-shirt-for-women-in-hand-block-foil-print-1\nIvory Silk Organza Shirt with Magenta Hydrangea Embroidery|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/ivory-floral-foil-print-shirt-for-women\nMaroon Crepe Bandhani Foil Print Shirt for Women|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+      "styling": "Wear with light denim, gold bangles and a metallic clutch."
+    }
   },
   "facts": {
     "sizes": "S to XXL, up to a 52-inch bust",
@@ -56,6 +69,12 @@
     "storefront": "https://id.vyaparify.com/nidhi-jain-kumar",
     "source": "Storefront product page for the Rani Pink Crepe Bandhani Shirt for Women, retrieved 2026-12-10",
     "about": "Nidhi Jain Kumar is a fashion designer in Wadala, Mumbai, known for Indian fusion wear with modern cuts. Shop designer sarees, lehengas, indo-western outfits, co-ord sets and foil-print shirts online, or request a bespoke outfit made to your measurements.",
-    "related": "Orange Crepe Bandhani Shirt for Women in Hand Block Foil Print|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/orange-crepe-bandhani-shirt-for-women-in-hand-block-foil-print-1\nIvory Silk Organza Shirt with Magenta Hydrangea Embroidery|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/ivory-floral-foil-print-shirt-for-women\nMaroon Crepe Bandhani Foil Print Shirt for Women|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-shirt-for-women-in-hand-block-foil-print"
+    "related": "Orange Crepe Bandhani Shirt for Women in Hand Block Foil Print|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/orange-crepe-bandhani-shirt-for-women-in-hand-block-foil-print-1\nIvory Silk Organza Shirt with Magenta Hydrangea Embroidery|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/ivory-floral-foil-print-shirt-for-women\nMaroon Crepe Bandhani Foil Print Shirt for Women|From ₹6,500|https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+    "styling": "Wear with light denim, gold bangles and a metallic clutch."
+  },
+  "copy": {
+    "headline": "Rani pink. Gold foil. Your look.",
+    "subheadline": "Hand block foil print on crepe",
+    "cta": "Shop the shirt"
   }
 }

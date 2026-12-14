@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/campaign-assets/review.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to assets</a>
+<a class="skip" href="#status">Skip to content</a>
 
 <header class="appbar">
   <div class="appbar__row">
@@ -40,18 +40,30 @@
     </div>
   </form>
 
-  <nav class="chips" aria-label="Filter assets">
-    <div class="tabs" role="tablist" aria-label="Filter by platform">
+  <div class="views" role="group" aria-label="Choose view">
+    <button type="button" class="view" id="show-templates" aria-pressed="true">Templates</button>
+    <button type="button" class="view" id="show-assets" aria-pressed="false">Posts &amp; dates <span class="chip__count" id="assetTotal">0</span></button>
+  </div>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <div id="view-templates">
+  <section class="template-library" aria-labelledby="template-heading">
+    <div class="template-heading"><div><span class="template-kicker">FLAGSHIP VIDEO LIBRARY</span><h2 id="template-heading">Ways to tell your product story</h2><p>Review drafts individually. Nothing is approved or published automatically.</p></div><button type="button" id="generateTemplates" class="btn btn--primary" disabled>Generate eligible previews</button></div>
+    <p id="templateStatus" role="status">Enter your merchant key to check product eligibility.</p>
+    <div id="templateGrid" class="template-grid"></div>
+  </section>
+  </div>
+  <div id="view-assets" hidden>
+  <label class="source">Show content from <select id="source"><option value="latest">All templates (latest)</option></select></label>
+  <nav class="chips" aria-label="Filter by type">
+    <div class="tabs" role="tablist" aria-label="Filter by type">
       <button role="tab" id="tab-all" aria-selected="true" aria-controls="main" data-filter="all" class="chip">All <span class="chip__count" id="c-all">0</span></button>
-      <button role="tab" id="tab-instagram" aria-selected="false" aria-controls="main" data-filter="instagram" class="chip">Instagram <span class="chip__count" id="c-instagram">0</span></button>
-      <button role="tab" id="tab-facebook" aria-selected="false" aria-controls="main" data-filter="facebook" class="chip">Facebook <span class="chip__count" id="c-facebook">0</span></button>
-      <button role="tab" id="tab-youtube" aria-selected="false" aria-controls="main" data-filter="youtube" class="chip">YouTube <span class="chip__count" id="c-youtube">0</span></button>
-      <button role="tab" id="tab-pinterest" aria-selected="false" aria-controls="main" data-filter="pinterest" class="chip">Pinterest <span class="chip__count" id="c-pinterest">0</span></button>
-      <button role="tab" id="tab-whatsapp" aria-selected="false" aria-controls="main" data-filter="whatsapp" class="chip">WhatsApp <span class="chip__count" id="c-whatsapp">0</span></button>
-      <button role="tab" id="tab-blog" aria-selected="false" aria-controls="main" data-filter="blog" class="chip">Blog <span class="chip__count" id="c-blog">0</span></button>
-      <button role="tab" id="tab-player" aria-selected="false" aria-controls="main" data-filter="player" class="chip">Player <span class="chip__count" id="c-player">0</span></button>
+      <button role="tab" id="tab-video" aria-selected="false" aria-controls="main" data-filter="video" class="chip">Reel &amp; Video <span class="chip__count" id="c-video">0</span></button>
+      <button role="tab" id="tab-carousel" aria-selected="false" aria-controls="main" data-filter="carousel" class="chip">Carousel <span class="chip__count" id="c-carousel">0</span></button>
+      <button role="tab" id="tab-post" aria-selected="false" aria-controls="main" data-filter="post" class="chip">Post <span class="chip__count" id="c-post">0</span></button>
     </div>
   </nav>
+  <div id="templateTools"></div>
+  <p class="notice">Dates are a suggested plan for posting by hand. Nothing is posted automatically.</p>
 
   <div class="toolbar">
     <button type="button" class="btn btn--ghost" id="calendarBtn">Posting calendar</button>
@@ -60,9 +72,9 @@
   <p id="publishNote" class="notice">Direct posting is off. Connect Instagram, Facebook, YouTube and Pinterest accounts to turn it on. Until then, download the media and paste the copy.</p>
 
   <div id="status" class="sr-only" role="status" aria-live="polite"></div>
-  <div id="banner" class="banner" role="alert" hidden></div>
 
   <main id="main" class="grid" tabindex="-1" aria-label="Campaign assets"></main>
+  </div>
 </section>
 
 <div id="scrim" class="scrim" hidden></div>

@@ -34,15 +34,28 @@ test('planScenes rejects scenes too short for their transitions', () => {
 
 // ---------- templates ----------
 
-test('all six templates load and satisfy the manifest contract', () => {
+test('legacy and Phase 3A templates load and satisfy the manifest contract', () => {
   const templates = loadTemplates();
   assert.deepEqual([...templates.keys()].sort(), [
     'cinematic-reveal',
+    'colour-collection',
+    'colour-symphony',
+    'crafted-perfection',
+    'direct-sales',
     'drop-countdown',
     'editorial-lookbook',
+    'fashion-editorial',
+    'festive-edit',
+    'flagship-reveal',
+    'flagship-reveal-v2',
+    'lifestyle-edit',
     'look-carousel',
+    'luxury-editorial',
     'macro-fabric',
+    'product-craftsmanship',
     'sale-tag',
+    'styling-lifestyle',
+    'three-reasons',
   ]);
   for (const t of templates.values()) {
     assert.ok(t.durations.length > 0, `${t.id} has durations`);

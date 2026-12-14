@@ -32,7 +32,7 @@ export const RemotionRoot = () => (
       />
     ))}
     {stillModules.map(({config, Component}) => (
-      <Still key={config.id} id={config.id} component={Component} width={config.width} height={config.height} />
+      <Still key={config.id} id={config.id} component={Component} width={config.width} height={config.height} calculateMetadata={config.calculateMetadata} />
     ))}
   </>
 );

@@ -5,7 +5,7 @@ const {defaultProps} = require('../shared/defaults');
 module.exports = {
   id: 'direct-sales',
   name: 'Direct Sales Ad',
-  description: 'High-urgency direct-response edit: punchy hook, swing-in savings badge, feature bullets and an urgent limited-time CTA.',
+  description: "Price-first direct response: clear offer, genuine product benefits and a purchase card without invented urgency.",
   durations: [10, 15, 20, 30],
   objectives: ['sale', 'conversion'],
   mediaRequirements: {minImages: 1, maxImages: 4, videosAllowed: false},

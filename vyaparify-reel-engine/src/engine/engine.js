@@ -9,6 +9,7 @@ const ids = require('./ids');
 const {buildInputProps, buildRedirectUrl, fingerprintRequest} = require('./productMapper');
 const {summarise} = require('./metrics');
 
+const {LIBRARY, ARCHIVED, eligibility} = require('../templates/library');
 const ACTIVE_STATUSES = new Set(['queued', 'preparing', 'rendering', 'uploading']);
 const RENDER_ASSET_FILE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/;
 
@@ -103,6 +104,11 @@ class VideoEngine {
     }
 
     let product = this._resolveProduct(input.merchantId, input);
+    if (template.id !== 'cinematic-reveal' && [...LIBRARY, ...ARCHIVED].some(t => t.id === template.id)) {
+      if (template.id !== 'cinematic-reveal' && (input.music || input.voiceOver)) throw new AppError(422,'AUDIO_NOT_SUPPORTED','Phase 3A previews are silent.');
+      const available = eligibility(template.id, product);
+      if (!available.eligible) throw new AppError(422, 'TEMPLATE_INELIGIBLE', available.reasons.join(' '));
+    }
     if (product.images.length < template.mediaRequirements.minImages) {
       throw new AppError(422, 'INSUFFICIENT_MEDIA', `${template.id} needs at least ${template.mediaRequirements.minImages} product photos.`);
     }
@@ -115,10 +121,14 @@ class VideoEngine {
     if (!preview || preview.merchantId !== input.merchantId) {
       throw new AppError(404, 'PREVIEW_NOT_FOUND', `Preview ${input.previewId} not found.`);
     }
+    // Approving static artwork must never authorise a video nobody has watched.
+    if (preview.format === 'marketing') {
+      throw new AppError(409, 'PREVIEW_MISMATCH', 'These are static formats. Approve a video preview first.');
+    }
     if (preview.status !== 'approved') {
       throw new AppError(409, 'PREVIEW_NOT_APPROVED', 'Approve the preview before rendering the full video.');
     }
-    if (preview.fingerprint !== fingerprintRequest({...input, product})) {
+    if (preview.fingerprint !== fingerprintRequest({...input, product}, {includeExtended:preview.fingerprintVersion === 2})) {
       throw new AppError(409, 'PREVIEW_MISMATCH', 'The request differs from the approved preview. Create a new preview.');
     }
   }
@@ -225,6 +235,8 @@ class VideoEngine {
     const preview = {
       id,
       kind: 'preview',
+      format: input.format,
+      copy: input.copy || {},
       merchantId: input.merchantId,
       status: 'queued',
       templateId: template.id,
@@ -232,6 +244,7 @@ class VideoEngine {
       durationSeconds: input.durationSeconds,
       previewAt: template.previewAt,
       fingerprint: fingerprintRequest({...input, product}),
+      fingerprintVersion: 2,
       inputProps: buildInputProps({request: input, product, contentId: 'preview'}),
       renderToken: ids.newRenderToken(),
       attempts: 0,
@@ -273,10 +286,11 @@ class VideoEngine {
     if (!job || job.status === 'cancelled' || job.status === 'failed') {
       throw new AppError(404, 'CONTENT_NOT_FOUND', 'This video link is not available.');
     }
-    const product = job.inputProps.product;
-    if (product.productId !== productId) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product is not part of this video.');
+    const primary = job.inputProps.product;
+    const product = primary.productId === productId ? primary : job.templateId === 'colour-collection' ? (primary.relatedProducts || []).find(p=>p.productId===productId) : null;
+    if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product is not part of this video.');
 
-    const variant = variantId ? product.variants.find((v) => v.id === variantId) : null;
+    const variant = variantId ? (product.variants || []).find((v) => v.id === variantId) : null;
     if (variantId && !variant) throw new AppError(404, 'VARIANT_NOT_FOUND', 'Variant not found.');
     if (variant && !variant.available) throw new AppError(409, 'VARIANT_UNAVAILABLE', 'This variant is sold out.');
 
@@ -309,7 +323,8 @@ class VideoEngine {
     const template = this.templates.get(job.templateId);
     const product = job.inputProps.product;
     const remoteOnly = (u) => (u && /^https?:\/\//i.test(u) ? u : null);
-    const cues = template.buildCues(job.durationSeconds, 1);
+    const related = job.templateId === 'colour-collection' ? (job.inputProps.collection || []).slice(0,1) : [];
+    const cues = related.length ? [{productIndex:0,startSec:0,endSec:job.durationSeconds*.5},{productIndex:1,startSec:job.durationSeconds*.5,endSec:job.durationSeconds*.75},{productIndex:0,startSec:job.durationSeconds*.75,endSec:job.durationSeconds}] : template.buildCues(job.durationSeconds,1);
 
     return {
       contentId,
@@ -328,6 +343,7 @@ class VideoEngine {
           variants: product.variants.map((v) => ({id: v.id, label: v.label, available: v.available})),
           buyUrl: buildRedirectUrl(this.config.publicBaseUrl, {contentId, productId: product.productId}),
         },
+        ...related.map(p=>({productId:p.productId,name:p.name,description:'',priceLabel:p.priceLabel,compareAtLabel:null,image:remoteOnly(p.imageUrl),variants:[],buyUrl:buildRedirectUrl(this.config.publicBaseUrl,{contentId,productId:p.productId})})),
       ],
       cues: cues.map((c) => ({cardIndex: c.productIndex, startSec: c.startSec, endSec: c.endSec})),
     };
@@ -369,7 +385,8 @@ class VideoEngine {
   }
 
   listTemplates() {
-    return [...this.templates.values()].map(publicTemplate);
+    // Only the curated library is listed. Archived ids still resolve by id for existing work.
+    return LIBRARY.map((t) => publicTemplate(this.templates.get(t.id)));
   }
 
   getTemplate(id) {
@@ -422,7 +439,12 @@ class VideoEngine {
       templateId: p.templateId,
       productId: p.productId,
       durationSeconds: p.durationSeconds,
-      imageUrl: p.outputUrl,
+      imageUrl: p.format === 'video' ? p.posterUrl : p.outputUrl,
+      videoUrl: p.format === 'video' ? p.outputUrl : null,
+      format: p.format || 'still',
+      assets: p.assets || [],
+      metrics: p.metrics,
+      copy: p.copy || {},
       fingerprint: p.fingerprint,
       attempts: p.attempts,
       error: p.error || null,

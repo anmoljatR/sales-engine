@@ -62,6 +62,7 @@ function createRemotionRenderer({
           concurrency: frameConcurrency,
           crf: 18,
           pixelFormat: 'yuv420p',
+          colorSpace: 'bt709',
           imageFormat: 'jpeg',
           jpegQuality: 90,
           audioCodec: 'aac',
@@ -73,6 +74,25 @@ function createRemotionRenderer({
         return {frames: composition.durationInFrames, fps: composition.fps};
       } catch (err) {
         throw new TransientError(`Remotion render failed: ${err.message}`, 'RENDER_FAILED');
+      }
+    },
+
+    // Several stills of one batch, sharing one browser.
+    async stills({items, serveUrl: givenServeUrl}) {
+      const {renderer} = loadRemotion();
+      const serveUrl = givenServeUrl || (await bundleCache.getServeUrl());
+      let browser;
+      try {
+        browser = await renderer.openBrowser('chrome');
+        for (const {templateId, inputProps, outputPath} of items) {
+          const composition = await renderer.selectComposition({serveUrl, id: templateId, inputProps, puppeteerInstance: browser});
+          await renderer.renderStill({composition, serveUrl, inputProps, output: outputPath, puppeteerInstance: browser, imageFormat: 'png', logLevel: 'error', overwrite: true});
+        }
+        return {count: items.length};
+      } catch (err) {
+        throw new TransientError(`Remotion still batch failed: ${err.message}`, 'RENDER_FAILED');
+      } finally {
+        await browser?.close({silent: true});
       }
     },
 

@@ -68,6 +68,7 @@ function createProcessRenderer({
   return {
     render: (args) => run('render', args),
     still: (args) => run('still', args),
+    stills: (args) => run('stills', args),
   };
 }
 

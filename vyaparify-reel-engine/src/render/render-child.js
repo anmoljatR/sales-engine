@@ -20,12 +20,14 @@ process.once('message', async (job) => {
     let result;
     if (job.op === 'render') {
       result = await renderer.render({...job.args, serveUrl: job.serveUrl, onProgress: (p) => send({type: 'progress', progress: p})});
+    } else if (job.op === 'stills') {
+      result = await renderer.stills({...job.args, serveUrl: job.serveUrl});
     } else if (job.op === 'still') {
       result = await renderer.still({...job.args, serveUrl: job.serveUrl});
     } else {
       throw new Error(`Unknown render op: ${job.op}`);
     }
-    send({type: 'done', result});
+    send({type: 'done', result: {...result, resourceUsage: {...process.resourceUsage(), scope: 'renderer Node process; excludes Chromium and FFmpeg processes'}}});
   } catch (err) {
     send({type: 'error', message: err.message, code: err.code || 'RENDER_FAILED', retryable: err.retryable !== false});
   }

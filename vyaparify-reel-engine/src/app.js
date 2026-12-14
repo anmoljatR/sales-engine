@@ -63,7 +63,7 @@ function createApp({engine, store, config, logger, campaigns}) {
   const v1 = express.Router();
   v1.use(createAuthMiddleware(store));
   v1.use((req, res, next) => {
-    const renders = req.method === 'POST' && (['/previews', '/videos', '/campaigns'].includes(req.path) || req.path.endsWith('/regenerate-media'));
+    const renders = req.method === 'POST' && (['/previews', '/videos', '/campaigns'].includes(req.path) || req.path.endsWith('/regenerate-media') || req.path.endsWith('/template-previews') || req.path.endsWith('/template-formats'));
     if (config.snapshotPreview && renders) return res.status(503).json({error: {code: 'PREVIEW_RENDER_DISABLED', message: 'Media rendering is unavailable on this free campaign preview. Existing media, copy editing, approvals and export remain available.'}});
     next();
   });
@@ -107,6 +107,9 @@ function createApp({engine, store, config, logger, campaigns}) {
   // Campaign generator (Phase 3). Videos are reused; only stills render.
   const cm = campaigns;
   v1.post('/campaigns', (req, res) => res.status(202).json(cm.create(req.auth, req.body)));
+  v1.get('/campaigns/:id/templates', (req,res)=>res.json(cm.templateOptions(req.auth,req.params.id)));
+  v1.post('/campaigns/:id/template-previews', (req,res)=>res.status(202).json(cm.createTemplatePreview(req.auth,req.params.id,req.body)));
+  v1.post('/campaigns/:id/template-formats', (req,res)=>res.status(202).json(cm.createTemplateFormats(req.auth,req.params.id,req.body)));
   v1.get('/campaigns/:id', (req, res) => res.json(cm.present(cm._owned(req.auth, req.params.id).id)));
   v1.patch('/campaigns/:id/assets/:assetId', (req, res) => res.json(cm.editAsset(req.auth, req.params.id, req.params.assetId, req.body)));
   v1.post('/campaigns/:id/assets/:assetId/regenerate-copy', (req, res) => res.json(cm.regenerateCopy(req.auth, req.params.id, req.params.assetId)));

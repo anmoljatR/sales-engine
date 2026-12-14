@@ -52,6 +52,11 @@ function buildInputProps({request, product, contentId}) {
       name: product.name,
       description: product.description || '',
       features: product.features || [],
+      facts: product.facts || {},
+      framing: product.editorial?.framing,
+      palette: product.editorial?.palette,
+      points: product.editorial?.points,
+      relatedProducts: (product.relatedProducts || []).map(p=>({...p,checkoutUrl:buildAttributedCheckoutUrl(p.checkoutUrl,{contentId,templateId})})),
       price: product.price,
       currency: product.currency,
       priceLabel: (product.priceIsFrom ? 'From ' : '') + formatMoney(product.price, product.currency),
@@ -65,9 +70,12 @@ function buildInputProps({request, product, contentId}) {
         price: typeof v.price === 'number' ? v.price : null,
       })),
     },
+    collection: (product.relatedProducts || []).map(p => ({...p, priceLabel: (p.priceIsFrom ? 'From ' : '') + formatMoney(p.price,p.currency)})),
     media: {
       images: product.images.map((i) => ({url: i.url, role: i.role || null})),
       videos: (product.videos || []).map((v) => ({url: v.url})),
+      // Only the template that draws it receives the cutout.
+      cutout: ['luxury-editorial', 'crafted-perfection', 'festive-edit', 'lifestyle-edit'].includes(templateId) && product.editorial ? {url: product.editorial.cutoutUrl} : null,
     },
     copy: request.copy || {},
     music: request.music ? {url: request.music.url, licenseId: request.music.licenseId} : null,
@@ -92,7 +100,7 @@ function stableStringify(value) {
 // render still matches the approved preview. It is computed from the request
 // and catalogue product, not from the render props, because the render props
 // embed the per-render contentId in the checkout link.
-function fingerprintRequest({templateId, durationSeconds, language, objective, businessName, brand, copy, music, voiceOver, product}) {
+function fingerprintRequest({templateId, durationSeconds, language, objective, businessName, brand, copy, music, voiceOver, product}, {includeExtended = true} = {}) {
   return sha256(
     stableStringify({
       templateId,
@@ -109,6 +117,7 @@ function fingerprintRequest({templateId, durationSeconds, language, objective, b
         name: product.name,
         description: product.description || '',
         features: product.features || [],
+        ...(includeExtended ? {facts:product.facts||{},relatedProducts:product.relatedProducts||[]} : {}),
         price: product.price,
         priceIsFrom: Boolean(product.priceIsFrom),
         compareAtPrice: product.compareAtPrice ?? null,
@@ -117,6 +126,7 @@ function fingerprintRequest({templateId, durationSeconds, language, objective, b
         variants: product.variants || [],
         images: product.images,
         videos: product.videos || [],
+        editorial: product.editorial,
       },
     }),
   );

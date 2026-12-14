@@ -1,0 +1,73 @@
+{
+  "_source": {
+    "retrievedAt": "2026-12-14",
+    "note": "Sibling listings, each a separate product with its own page and photo, listed From Rs 6,500. Photo authenticity is for the merchant to confirm."
+  },
+  "relatedProducts": [
+    {
+      "productId": "321294",
+      "name": "Black Crepe Bandhani Shirt for Women in Hand Block Foil Print",
+      "imageUrl": "https://i-media.vyaparify.com/vcards/products/321294/product_1790757914_6abccc1acf948.webp",
+      "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/black-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+      "price": 6500,
+      "priceIsFrom": true,
+      "currency": "INR"
+    },
+    {
+      "productId": "321290",
+      "name": "Navy Blue Crepe Bandhani Shirt for Women in Hand Block Foil Print",
+      "imageUrl": "https://i-media.vyaparify.com/vcards/products/321290/product_1790757335_6abcc9d7215a9.webp",
+      "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/navy-blue-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+      "price": 6500,
+      "priceIsFrom": true,
+      "currency": "INR"
+    },
+    {
+      "productId": "321259",
+      "name": "Orange Crepe Bandhani Shirt for Women in Hand Block Foil Print",
+      "imageUrl": "https://i-media.vyaparify.com/vcards/products/321259/product_1790753012_6abcb8f497d50.webp",
+      "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/orange-crepe-bandhani-shirt-for-women-in-hand-block-foil-print-1",
+      "price": 6500,
+      "priceIsFrom": true,
+      "currency": "INR"
+    },
+    {
+      "productId": "321375",
+      "name": "Women's Maroon Crepe Bandhani Foil Print Shirt",
+      "imageUrl": "https://i-media.vyaparify.com/vcards/products/321375/product_1790765778_6abcead21f146.webp",
+      "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/maroon-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+      "price": 6500,
+      "priceIsFrom": true,
+      "currency": "INR"
+    }
+  ],
+  "facts": {
+    "quote": "Rani pink is a colour most of us already link with celebrations.",
+    "openingLine": "Bandhani, reimagined.",
+    "editionTitle": "The Bandhani Edit",
+    "craftHeadline": "Hand-block|foil print.",
+    "detailCaption": "Coin-trim|detailing.",
+    "craftLine": "Soft crepe. Printed by hand.",
+    "colourName": "Rani Pink",
+    "shortFeatures": "Soft crepe.|Oversized fit.|Full sleeves.|S to XXL.",
+    "xlShort": "XL and XXL \u20b97,500",
+    "dispatchShort": "Made to order, ships in 2\u20133 weeks",
+    "detailsHeadline": "It\u2019s all|in the|details.",
+    "printTitle": "The print.",
+    "printLine": "Hand-block gold foil in a Bandhani diamond pattern.",
+    "finishTitle": "The|finishing.",
+    "finishLine": "Lace trim with small gold coin drops along the collar and button placket.",
+    "completeTitle": "The complete creation.",
+    "shortName": "Bandhani Shirt for Women",
+    "festiveOpening": "Celebrate in|colour.",
+    "festiveDetails": "Details that|dazzle.",
+    "festiveNotes": "Hand-block gold foil Bandhani print|Lace trim with gold coin drops",
+    "festiveStatement": "Made for|moments.",
+    "lifestyleHook": "Everyday.|Anything but ordinary.",
+    "lifestyleStyle": "Make it yours.",
+    "lifestyleStyleLines": "With light denim and gold bangles by day,|or an ivory skirt or palazzos for a mehendi lunch.",
+    "lifestyleExpress": "Style, your way.",
+    "lifestyleCallouts": "Coin-trim collar and placket|Hand-block gold foil print|Boxy, oversized fit|Full sleeves, S to XXL",
+    "stylingNote": "Price is for the shirt only. Denim, bangles and clutch are styling."
+  }
+}

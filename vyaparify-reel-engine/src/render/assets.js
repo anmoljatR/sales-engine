@@ -14,6 +14,8 @@ const LIMITS = {
 
 const EXTENSIONS = {
   logo: ['.png', '.jpg', '.jpeg', '.webp', '.svg'],
+  // Kept as delivered: converting to JPEG would lose transparency.
+  cutout: ['.png', '.webp'],
   audio: ['.mp3', '.m4a', '.aac', '.wav', '.ogg'],
 };
 
@@ -79,11 +81,20 @@ class AssetPipeline {
       props.media.images[i].url = urlFor(file);
     }
 
+    if (props.media.cutout) {
+      const file = await this.materialise(props.media.cutout.url, dir, 'cutout', 'cutout');
+      props.media.cutout.url = urlFor(file);
+    }
+
     for (let i = 0; i < props.media.videos.length; i += 1) {
       const file = await this.materialise(props.media.videos[i].url, dir, `vid-${i}`, 'video');
       props.media.videos[i].url = urlFor(file);
     }
 
+    for (let i = 0; i < (props.collection || []).length; i += 1) {
+      const file = await this.materialise(props.collection[i].imageUrl, dir, 'collection-' + i, 'image');
+      props.collection[i].imageUrl = urlFor(file);
+    }
     if (props.music) {
       const file = await this.materialise(props.music.url, dir, 'music', 'audio');
       props.music.url = urlFor(file);
@@ -116,7 +127,7 @@ class AssetPipeline {
         return out;
       }
       const ext = extensionOf(src);
-      const allowed = kind === 'logo' ? EXTENSIONS.logo : EXTENSIONS.audio;
+      const allowed = EXTENSIONS[kind] || EXTENSIONS.audio;
       if (!allowed.includes(ext)) {
         throw new PermanentError(`Unsupported ${kind} format "${ext || 'none'}"; allowed: ${allowed.join(', ')}`, 'ASSET_FORMAT_UNSUPPORTED');
       }
@@ -129,7 +140,7 @@ class AssetPipeline {
   }
 
   async _acquire(source, dest, kind) {
-    const maxBytes = kind === 'video' ? this.limits.videoBytes : kind === 'image' || kind === 'logo' ? this.limits.imageBytes : this.limits.audioBytes;
+    const maxBytes = kind === 'video' ? this.limits.videoBytes : ['image', 'logo', 'cutout'].includes(kind) ? this.limits.imageBytes : this.limits.audioBytes;
 
     if (source.type === 'local') {
       const stat = await fsp.stat(source.path).catch(() => null);

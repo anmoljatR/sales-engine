@@ -5,7 +5,7 @@ const {defaultProps} = require('../shared/defaults');
 module.exports = {
   id: 'three-reasons',
   name: 'Three Reasons to Buy',
-  description: 'Benefit-driven edit: bold hook, numbered reason reveal for each of three selling points, then a price-and-CTA close.',
+  description: "Three distinct verified product benefits, each with its own numbered scene, then price and CTA.",
   durations: [10, 15, 20, 30],
   objectives: ['conversion', 'awareness', 'sale'],
   mediaRequirements: {minImages: 1, maxImages: 5, videosAllowed: false},

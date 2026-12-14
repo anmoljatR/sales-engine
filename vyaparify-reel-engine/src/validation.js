@@ -31,7 +31,24 @@ const ProductSchema = z.object({
   compareAtPrice: z.number().nonnegative().optional(),
   currency: z.string().regex(/^[A-Z]{3}$/).default('INR'),
   checkoutUrl: httpUrl,
+  // Art-directed editorial assets: a transparent cutout of the hero photo that a
+  // person has checked, and optional detail crops in 1023x1537 photo coordinates.
+  editorial: z.object({
+    cutoutUrl: anyUrl,
+    palette: z.object({deep: hexColor.optional(), accent: hexColor.optional(), gold: hexColor.optional(), goldLight: hexColor.optional(), ivory: hexColor.optional(), ink: hexColor.optional()}).optional(),
+    points: z.array(z.tuple([z.number(), z.number()])).max(4).optional(),
+    framing: z.object({
+      extra: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      detail: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      inset: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      opening: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      print: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      finish: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+      finishInset: z.object({x: z.number().min(0), y: z.number().min(0), scale: z.number().min(0.2).max(3)}).optional(),
+    }).optional(),
+  }).optional(),
   variants: z.array(VariantSchema).max(20).default([]),
+  relatedProducts: z.array(z.object({productId:id,name:z.string().min(1).max(120),imageUrl:anyUrl,checkoutUrl:httpUrl,price:z.number().nonnegative(),priceIsFrom:z.boolean().default(false),currency:z.string().regex(/^[A-Z]{3}$/).default('INR')})).max(6).default([]),
   // Verified storefront facts (sizes, dispatch, shipping). Only these may appear in campaign copy.
   facts: z.record(z.string(), z.string()).default({}),
   images: z.array(MediaItemSchema).min(1).max(8),
@@ -75,6 +92,7 @@ const CreateVideoSchema = z.object({
 });
 
 const CreatePreviewSchema = CreateVideoSchema.omit({previewId: true, callbackUrl: true, durationSeconds: true}).extend({
+  format: z.enum(['still', 'video', 'marketing']).default('still'),
   durationSeconds: z.union([z.literal(10), z.literal(15), z.literal(20), z.literal(30)]).default(15),
 });
 

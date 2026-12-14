@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Render red saree previews",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"vyaparify-reel-engine\\pilot\\run-previews.js",
+				"fixtures\\red-chinon-saree.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

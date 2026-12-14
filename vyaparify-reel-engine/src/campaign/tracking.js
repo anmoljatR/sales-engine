@@ -5,6 +5,7 @@
 const PLATFORMS = {
   'instagram-reel': {source: 'instagram', medium: 'reel', label: 'Instagram Reel', format: '1080x1920 MP4', ratio: '9:16'},
   'instagram-carousel': {source: 'instagram', medium: 'carousel', label: 'Instagram Carousel', format: '1080x1350 slides', ratio: '4:5'},
+  'instagram-post': {source: 'instagram', medium: 'post', label: 'Instagram Post', format: '1080x1350 image', ratio: '4:5'},
   'instagram-story': {source: 'instagram', medium: 'story', label: 'Instagram Story', format: '1080x1920 image', ratio: '9:16'},
   'facebook-reel': {source: 'facebook', medium: 'reel', label: 'Facebook Reel', format: '1080x1920 MP4', ratio: '9:16'},
   'facebook-product-post': {source: 'facebook', medium: 'product_post', label: 'Facebook Product Post', format: '1080x1080 image', ratio: '1:1'},

@@ -10,6 +10,10 @@ const SLOTS = [
   {day: 5, time: '10:00', platform: 'instagram-story'},
   {day: 6, time: '18:30', platform: 'youtube-short'},
   {day: 7, time: '11:00', platform: 'whatsapp-campaign'},
+  {day: 1, time: '19:30', platform: 'facebook-reel'},
+  {day: 1, time: '20:30', platform: 'shoppable-video'},
+  {day: 2, time: '18:00', platform: 'instagram-post'},
+  {day: 7, time: '17:00', platform: 'seo-shopping-blog'},
 ];
 
 // Places each asset's platform in a slot. Assets not in the plan are listed as "optional".

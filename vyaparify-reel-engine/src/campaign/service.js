@@ -6,10 +6,11 @@ const path = require('node:path');
 const {AppError} = require('../errors');
 const {assertMerchantAccess} = require('../auth');
 const ids = require('../engine/ids');
-const {buildRedirectUrl} = require('../engine/productMapper');
+const {buildRedirectUrl, formatMoney} = require('../engine/productMapper');
 const {PLATFORMS, buildTrackedUrl} = require('./tracking');
 const {buildCopy} = require('./copy');
-const {buildSchedule} = require('./schedule');
+const {LIBRARY, eligibility} = require('../templates/library');
+const {buildSchedule, SLOTS} = require('./schedule');
 
 // Asset plan for one product. Video assets reuse the approved MP4 (no new render).
 // Still assets are rendered once each. Text assets are generated from facts only.
@@ -44,6 +45,65 @@ class CampaignService {
     this.c = container;
     this.now = now;
     this.inflight = new Map();
+  }
+
+  templateOptions(auth, campaignId) {
+    const campaign = this._owned(auth,campaignId);
+    const product = this.c.store.get('products', campaign.merchantId + ':' + campaign.productId);
+    const schedule = Object.fromEntries(buildSchedule(SLOTS.map(x => ({platform:x.platform, id:x.platform})), {startDate:this.now()}).plan.map(x => [x.platform, {day:x.day, date:x.date, time:x.time}]));
+    return {campaignId, schedule, defaultCopy:{headline:product.name.slice(0,60),cta:'Shop now'}, destinations:[{productId:product.productId,name:product.name,url:product.checkoutUrl},...(product.relatedProducts||[]).map(p=>({productId:p.productId,name:p.name,url:p.checkoutUrl}))], templates: LIBRARY.map(t => {
+      const all = this.c.store.list('previews', p => p.merchantId === auth.merchantId && p.campaignId === campaignId && p.templateId === t.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      const latest = all.find(p => p.format !== 'marketing');
+      const marketing = all.find(p => p.format === 'marketing');
+      return {...t,...(t.campaignCopy ? this._templateCopy(campaign, product, t, latest) : {}),...eligibility(t.id,product),durations:this.c.templates.get(t.id).durations,preview:latest ? this.c.engine.presentPreview(latest) : null,marketing:marketing ? this.c.engine.presentPreview(marketing) : null};
+    })};
+  }
+
+  // Captions, tracked product links, a blog article and shoppable cue times for one
+  // template, from catalogue facts only. An unverified compare-at price is left out.
+  _templateCopy(campaign, product, template, preview) {
+    const source = this.c.store.get('jobs', campaign.videoJobId);
+    const brand = source.inputProps.brand;
+    const facts = product.facts || {};
+    const video = preview && preview.status !== 'failed' ? this.c.engine.presentPreview(preview).videoUrl : null;
+    const priceLabel = (product.priceIsFrom ? 'From ' : '') + formatMoney(product.price, product.currency);
+    const links = {};
+    const captions = Object.fromEntries(Object.keys(PRIMARY_TEXT).concat('instagram-post').map((platform) => {
+      const link = buildTrackedUrl(product.checkoutUrl, {platform, campaignId: campaign.id, assetContentId: `${campaign.id}-${template.code}`});
+      const copy = buildCopy({
+        product: {...product, priceLabel, compareAtLabel: null}, facts, brand,
+        headline: facts.shortName || product.name, destinationUrl: link, playerUrl: null,
+      });
+      links[platform] = link;
+      let text = (PRIMARY_TEXT[platform] || PRIMARY_TEXT['instagram-carousel'])(copy);
+      if (platform === 'seo-shopping-blog' && video) text = text.replace('\n\n', `\n\n<video src="${video}" controls playsinline></video>\n\n`);
+      if (platform.startsWith('instagram')) text += `\n\n${copy.instagram.hashtags}`;
+      return [platform, text];
+    }));
+    const cues = preview ? this.c.templates.get(template.id).buildCues(preview.durationSeconds) : [];
+    return {captions, links, cues, productCard: {name: facts.shortName || product.name, price: priceLabel}};
+  }
+
+  createTemplateFormats(auth, campaignId, body={}) {
+    return this.createTemplatePreview(auth, campaignId, body, 'marketing');
+  }
+
+  createTemplatePreview(auth, campaignId, body={}, format='video') {
+    const campaign = this._owned(auth,campaignId);
+    const selected = LIBRARY.find(t=>t.id===body.templateId);
+    if(!selected) throw new AppError(422,'TEMPLATE_NOT_FOUND','Choose one of the campaign templates.');
+    const video = this.c.store.get('jobs',campaign.videoJobId);
+    const product = this.c.store.get('products',campaign.merchantId + ':' + campaign.productId);
+    const available = eligibility(selected.id,product);
+    if(!available.eligible) throw new AppError(422,'TEMPLATE_INELIGIBLE',available.reasons.join(' '));
+    const preview = this.c.engine.createPreview(auth,{
+      merchantId:campaign.merchantId,businessName:video.inputProps.brand.businessName,
+      brand:{logoUrl:video.inputProps.brand.logoUrl||undefined,colors:video.inputProps.brand.colors},
+      productId:campaign.productId,templateId:selected.id,durationSeconds:body.durationSeconds||(this.c.templates.get(selected.id).durations.includes(15)?15:this.c.templates.get(selected.id).durations.at(-1)),
+      objective:'conversion',language:'en',format,copy:body.copy||{headline:product.name.slice(0,60),cta:'Shop now'}
+    });
+    this.c.store.update('previews',preview.id,{campaignId});
+    return preview;
   }
 
   // ---------- create ----------
@@ -287,7 +347,7 @@ class CampaignService {
 
   calendar(auth, campaignId) {
     const campaign = this._owned(auth, campaignId);
-    return {campaignId, ...buildSchedule(campaign.assets)};
+    return {campaignId, ...buildSchedule(campaign.assets, {startDate: this.now()})};
   }
 
   // Manual publishing package: approved assets only, with the files and copy to upload by hand.

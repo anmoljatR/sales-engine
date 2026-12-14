@@ -74,11 +74,12 @@ function buildHashtags(businessName, productName) {
     .filter(Boolean)
     .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
     .join('');
-  const productTags = productName
-    .split(/[^a-zA-Z0-9]+/)
-    .filter((word) => word.length > 2 && !['and', 'for', 'the', 'with'].includes(word.toLowerCase()))
-    .slice(0, 4)
-    .map((word) => `#${toTag(word)}`);
+  const words = (text) => text.split(/[^a-zA-Z0-9]+/)
+    .filter((word) => word.length > 2 && !['and', 'for', 'the', 'with'].includes(word.toLowerCase()));
+  // The product type is the last word before "for", "with" or "in"
+  // ("... Saree with Blouse"). Long names must not lose it to the four-word limit.
+  const type = words(productName.split(/\s+(?:for|with|in)\s+/i)[0]).slice(-1);
+  const productTags = [...words(productName).slice(0, 4), ...type].map((word) => `#${toTag(word)}`);
   return [...new Set([`#${toTag(businessName)}`, ...productTags, '#IndianFashion', '#WomensFashion'])].join(' ');
 }
 
