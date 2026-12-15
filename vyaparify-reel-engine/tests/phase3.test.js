@@ -25,8 +25,8 @@ const product = {
   productId: fixture.productId,
   facts: fixture.facts
 };
-test('eight curated campaign options; duplicate photos never manufacture a collection', () => {
-  assert.deepEqual(LIBRARY.map(t => t.id), ['luxury-editorial', 'flagship-reveal-v2', 'fashion-editorial', 'colour-symphony', 'flagship-reveal', 'crafted-perfection', 'festive-edit', 'lifestyle-edit']);
+test('nine curated campaign options; duplicate photos never manufacture a collection', () => {
+  assert.deepEqual(LIBRARY.map(t => t.id), ['minimalist-perfection', 'luxury-editorial', 'flagship-reveal-v2', 'fashion-editorial', 'colour-symphony', 'flagship-reveal', 'crafted-perfection', 'festive-edit', 'lifestyle-edit']);
   assert.equal(eligibility('colour-collection', product).eligible, false);
   assert.equal(eligibility('three-reasons', {
     ...product,
@@ -300,4 +300,28 @@ test('lifestyle edit needs a checked cutout, verified copy and a styling note', 
   const ready = {...product, facts, editorial: {cutoutUrl: 'https://merchant.test/cutout.png'}};
   assert.equal(eligibility('lifestyle-edit', ready).eligible, true);
   assert.equal(eligibility('lifestyle-edit', {...ready, facts: {...facts, stylingNote: ''}}).eligible, false);
+});
+
+test('Claude text is reviewed before use, screened for claims, and never touches F07 fields', async () => {
+  const {FIELDS, MODEL, readApiKey} = require('../src/ai/claudeCopy');
+  for (const locked of ['colourName', 'shortFeatures', 'festiveOpening']) assert.equal(FIELDS[locked], undefined);
+  assert.equal(readApiKey({ANTHROPIC_API_KEY: 'k'}), 'k');
+  const reply = Object.fromEntries(Object.entries(FIELDS).map(([n, r]) => [n, r.lines ? Array(r.lines).fill('Soft') : 'Soft crepe']));
+  reply.completeTitle = '50% off today';
+  let sent;
+  const {CampaignService} = require('../src/campaign/service');
+  const data = {campaigns: {c1: {id: 'c1', merchantId: fixture.merchantId, productId: fixture.productId}}, products: {[fixture.merchantId + ':' + fixture.productId]: {...product, facts: {...product.facts}}}};
+  const store = {get: (c, id) => data[c][id], update: (c, id, patch) => Object.assign(data[c][id], patch)};
+  const claudeClient = {messages: {async create(request) { sent = request; return {model: MODEL, id: 'msg_1', stop_reason: 'end_turn', usage: {input_tokens: 3000, output_tokens: 800}, content: [{type: 'thinking', thinking: ''}, {type: 'text', text: JSON.stringify(reply)}]}; }}};
+  const service = new CampaignService({container: {store, claudeClient}});
+  const auth = {merchantId: fixture.merchantId};
+  const result = await service.claudeSuggest(auth, 'c1');
+  assert.equal(sent.model, 'claude-haiku-5-5');
+  assert.equal(result.fields.completeTitle, undefined);
+  assert.equal(result.rejected[0].name, 'completeTitle');
+  assert.equal(result.proof.costUsd, 0.0007);
+  const stored = data.products[fixture.merchantId + ':' + fixture.productId];
+  assert.equal(stored.facts.printTitle, undefined);
+  service.claudeApply(auth, 'c1');
+  assert.equal(data.products[fixture.merchantId + ':' + fixture.productId].facts.printTitle, 'Soft crepe');
 });

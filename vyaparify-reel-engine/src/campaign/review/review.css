@@ -225,3 +225,6 @@ pre.json { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 13px/1.5 ui
 #templateTools .formats{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:0;margin:0 0 6px;padding:0}
 .toolbar[hidden]{display:none}
 .shoptag{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:12px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}.shoptag[hidden]{display:none}
+.claude-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}.claude-panel h3{margin:0 0 4px;color:var(--ink);font-size:16px}.claude-proof{font:600 12px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:8px 10px;border-radius:8px;overflow-wrap:anywhere}.claude-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:10px 0}.claude-fields label{font-size:12px;font-weight:700;color:var(--ink)}.claude-fields textarea{min-height:0;margin-top:4px}
+.claude-fields{align-items:start}.claude-fields textarea{field-sizing:content;height:auto;line-height:1.5;resize:vertical}
+.claude-fields label.refused{color:var(--wait)}.claude-fields label.refused textarea{border-color:#e0a800}

@@ -1,0 +1,90 @@
+{
+  "brand": "Nidhi Jain Kumar",
+  "name": [
+    "Bandhani Shirt",
+    "for Women"
+  ],
+  "colourName": "Rani Pink",
+  "accent": "#C4004F",
+  "price": "From ₹6,500",
+  "terms": [
+    "XL and XXL ₹7,500",
+    "Made to order, ships in 2–3 weeks"
+  ],
+  "cta": "Shop the shirt",
+  "opening": [
+    "Less noise.",
+    "More style."
+  ],
+  "details": {
+    "title": [
+      "Considered",
+      "details."
+    ],
+    "points": [
+      "Hand-block gold foil print",
+      "Coin-trim collar and placket",
+      "Soft crepe"
+    ]
+  },
+  "identity": {
+    "word": "Distinct",
+    "tail": "by design.",
+    "points": [
+      [
+        "Fit",
+        "Boxy, oversized"
+      ],
+      [
+        "Sleeves",
+        "Full"
+      ],
+      [
+        "Sizes",
+        "S to XXL"
+      ]
+    ]
+  },
+  "palette": {
+    "ivory": "#F4F1EA",
+    "stone": "#DDD7CC",
+    "sand": "#E6DAC6",
+    "sage": "#A9B1A0",
+    "charcoal": "#1E1E1C"
+  },
+  "checkoutUrl": "https://id.vyaparify.com/nidhi-jain-kumar/product/rani-pink-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+  "hero": "hero.webp",
+  "cutout": "cutout.png",
+  "imageWidth": 1023,
+  "imageHeight": 1537,
+  "category": "The shirt",
+  "figurePosition": "50% 100%",
+  "crops": {
+    "collar": {
+      "sx": 300,
+      "sy": 370,
+      "scale": 2
+    },
+    "print": {
+      "sx": 215,
+      "sy": 640,
+      "scale": 1.9
+    },
+    "hem": {
+      "sx": 130,
+      "sy": 1010,
+      "scale": 1.55
+    },
+    "purchase": {
+      "sx": 0,
+      "sy": 30,
+      "scale": 0.9149560117302052
+    }
+  },
+  "provenance": {
+    "catalogue": "https://id.vyaparify.com/nidhi-jain-kumar/product/rani-pink-crepe-bandhani-shirt-for-women-in-hand-block-foil-print",
+    "verifiedAt": "2026-12-15",
+    "photo": "https://i-media.vyaparify.com/vcards/products/321376/product_1790765809_6abceaf1506e8.webp"
+  },
+  "status": "static-approved"
+}

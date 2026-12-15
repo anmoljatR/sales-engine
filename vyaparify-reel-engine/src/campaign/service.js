@@ -11,6 +11,7 @@ const {PLATFORMS, buildTrackedUrl} = require('./tracking');
 const {buildCopy} = require('./copy');
 const {LIBRARY, eligibility} = require('../templates/library');
 const {buildSchedule, SLOTS} = require('./schedule');
+const {writeCopy, checkFields, readApiKey} = require('../ai/claudeCopy');
 
 // Asset plan for one product. Video assets reuse the approved MP4 (no new render).
 // Still assets are rendered once each. Text assets are generated from facts only.
@@ -51,7 +52,8 @@ class CampaignService {
     const campaign = this._owned(auth,campaignId);
     const product = this.c.store.get('products', campaign.merchantId + ':' + campaign.productId);
     const schedule = Object.fromEntries(buildSchedule(SLOTS.map(x => ({platform:x.platform, id:x.platform})), {startDate:this.now()}).plan.map(x => [x.platform, {day:x.day, date:x.date, time:x.time}]));
-    return {campaignId, schedule, defaultCopy:{headline:product.name.slice(0,60),cta:'Shop now'}, destinations:[{productId:product.productId,name:product.name,url:product.checkoutUrl},...(product.relatedProducts||[]).map(p=>({productId:p.productId,name:p.name,url:p.checkoutUrl}))], templates: LIBRARY.map(t => {
+    const claude = {available: Boolean(this.c.claudeClient || readApiKey()), suggestion: campaign.claudeSuggestion || null};
+    return {campaignId, claude, schedule, defaultCopy:{headline:product.name.slice(0,60),cta:'Shop now'}, destinations:[{productId:product.productId,name:product.name,url:product.checkoutUrl},...(product.relatedProducts||[]).map(p=>({productId:p.productId,name:p.name,url:p.checkoutUrl}))], templates: LIBRARY.map(t => {
       const all = this.c.store.list('previews', p => p.merchantId === auth.merchantId && p.campaignId === campaignId && p.templateId === t.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
       const latest = all.find(p => p.format !== 'marketing');
       const marketing = all.find(p => p.format === 'marketing');
@@ -82,6 +84,30 @@ class CampaignService {
     }));
     const cues = preview ? this.c.templates.get(template.id).buildCues(preview.durationSeconds) : [];
     return {captions, links, cues, productCard: {name: facts.shortName || product.name, price: priceLabel}};
+  }
+
+  // Asks the Claude API for template text. The result is only stored for review.
+  async claudeSuggest(auth, campaignId) {
+    const campaign = this._owned(auth, campaignId);
+    const product = this.c.store.get('products', campaign.merchantId + ':' + campaign.productId);
+    const result = await writeCopy({product, imageUrl: product.images[0]?.url, client: this.c.claudeClient});
+    const suggestion = {...result, createdAt: this.now().toISOString(), appliedAt: null};
+    this.c.store.update('campaigns', campaignId, {claudeSuggestion: suggestion});
+    return suggestion;
+  }
+
+  // A person has read (and possibly edited) the text: save it to the product.
+  claudeApply(auth, campaignId, body = {}) {
+    const campaign = this._owned(auth, campaignId);
+    if (!campaign.claudeSuggestion) throw new AppError(409, 'CLAUDE_NOTHING_TO_APPLY', 'Write the text first.');
+    const {fields, rejected} = checkFields(body.fields || campaign.claudeSuggestion.fields);
+    if (rejected.length) throw new AppError(422, 'CLAUDE_TEXT_REJECTED', rejected.map((r) => `${r.name} ${r.reason}`).join('; '));
+    const key = campaign.merchantId + ':' + campaign.productId;
+    const product = this.c.store.get('products', key);
+    this.c.store.update('products', key, {facts: {...product.facts, ...fields}});
+    const appliedAt = this.now().toISOString();
+    this.c.store.update('campaigns', campaignId, {claudeCopy: {...campaign.claudeCopy, ...fields}, claudeSuggestion: {...campaign.claudeSuggestion, fields, appliedAt}});
+    return {appliedAt, fields: Object.keys(fields)};
   }
 
   createTemplateFormats(auth, campaignId, body={}) {

@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path');
+const {LIBRARY}=require('../src/templates/library');
+const {FORMATS,formatSpec}=require('../src/formats/formats');
+const pack=require('./output/f09/campaign.json');
+const out=path.join(__dirname,'output/f09'),base='/files/f09/';
+const now=new Date().toISOString();
+const assets=Object.entries(FORMATS).flatMap(([format,spec])=>Array.from({length:spec.slides||1},(_,i)=>{const name=format+(spec.slides?'-'+(i+1):'');return {name,format,...formatSpec(format,'minimalist-perfection'),url:base+name+'.png'};}));
+const preview={id:'prv_f09_minimalist_video',status:'completed',templateId:'minimalist-perfection',durationSeconds:15,format:'video',videoUrl:base+'minimalist-perfection.mp4',imageUrl:base+'settled-4.png',copy:{cta:'Shop the shirt'},createdAt:now,updatedAt:now,approvedAt:null,metrics:{imported:true,outputBytes:fs.statSync(path.join(out,'minimalist-perfection.mp4')).size}};
+const record={...LIBRARY.find(t=>t.id==='minimalist-perfection'),campaignId:'cmp_vQPlLcUMhCaNbYs-',readOnly:true,eligible:true,reasons:[],durations:[15],preview,marketing:{id:'prv_f09_minimalist_formats',status:'completed',format:'marketing',assets,approvedAt:null},captions:Object.fromEntries(pack.assets.map(a=>[a.platform,a.caption])),links:Object.fromEntries(pack.assets.map(a=>[a.platform,a.productUrl])),cues:[{productIndex:0,startSec:11.1,endSec:15}],productCard:{name:'Bandhani Shirt for Women',price:'From ₹6,500'}};
+fs.writeFileSync(path.join(out,'studio-preview.json'),JSON.stringify(record,null,2));
+console.log('Created completed F09 review record for the running Studio.');

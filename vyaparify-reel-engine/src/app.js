@@ -31,6 +31,8 @@ function createApp({engine, store, config, logger, campaigns}) {
   // Campaign review page (static; it calls the authenticated API with a key the admin enters).
   app.get('/campaign/:id', (req, res) => res.sendFile(path.join(config.root, 'src', 'campaign', 'review', 'index.html')));
   app.use('/campaign-assets', express.static(path.join(config.root, 'src', 'campaign', 'review'), {index: false}));
+  // F09 is a static design review only; it cannot enter the video queue yet.
+  app.use('/campaign-designs/minimalist', express.static(path.join(config.root, 'pilot', 'design', 'minimalist'), {index: 'review.html', dotfiles: 'deny'}));
 
   app.get('/v1/public/videos/:contentId/manifest', (req, res) => {
     res.set('Cache-Control', 'public, max-age=60');
@@ -63,7 +65,7 @@ function createApp({engine, store, config, logger, campaigns}) {
   const v1 = express.Router();
   v1.use(createAuthMiddleware(store));
   v1.use((req, res, next) => {
-    const renders = req.method === 'POST' && (['/previews', '/videos', '/campaigns'].includes(req.path) || req.path.endsWith('/regenerate-media') || req.path.endsWith('/template-previews') || req.path.endsWith('/template-formats'));
+    const renders = req.method === 'POST' && (['/previews', '/videos', '/campaigns'].includes(req.path) || req.path.endsWith('/regenerate-media') || req.path.endsWith('/template-previews') || req.path.endsWith('/template-formats') || req.path.endsWith('/claude-copy') || req.path.endsWith('/claude-copy/apply'));
     if (config.snapshotPreview && renders) return res.status(503).json({error: {code: 'PREVIEW_RENDER_DISABLED', message: 'Media rendering is unavailable on this free campaign preview. Existing media, copy editing, approvals and export remain available.'}});
     next();
   });
@@ -110,6 +112,8 @@ function createApp({engine, store, config, logger, campaigns}) {
   v1.get('/campaigns/:id/templates', (req,res)=>res.json(cm.templateOptions(req.auth,req.params.id)));
   v1.post('/campaigns/:id/template-previews', (req,res)=>res.status(202).json(cm.createTemplatePreview(req.auth,req.params.id,req.body)));
   v1.post('/campaigns/:id/template-formats', (req,res)=>res.status(202).json(cm.createTemplateFormats(req.auth,req.params.id,req.body)));
+  v1.post('/campaigns/:id/claude-copy', (req,res,next)=>cm.claudeSuggest(req.auth,req.params.id).then(r=>res.json(r),next));
+  v1.post('/campaigns/:id/claude-copy/apply', (req,res)=>res.json(cm.claudeApply(req.auth,req.params.id,req.body)));
   v1.get('/campaigns/:id', (req, res) => res.json(cm.present(cm._owned(req.auth, req.params.id).id)));
   v1.patch('/campaigns/:id/assets/:assetId', (req, res) => res.json(cm.editAsset(req.auth, req.params.id, req.params.assetId, req.body)));
   v1.post('/campaigns/:id/assets/:assetId/regenerate-copy', (req, res) => res.json(cm.regenerateCopy(req.auth, req.params.id, req.params.assetId)));

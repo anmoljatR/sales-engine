@@ -1,0 +1,31 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {JobStore}=require('../src/engine/jobStore');
+const {buildInputProps,fingerprintRequest}=require('../src/engine/productMapper');
+const {FORMATS,formatSpec}=require('../src/formats/formats');
+const design=require('./design/minimalist/campaign.json');
+const fixture=require('./fixtures/rani-pink-shirt.json');
+(async()=>{
+  let active=false;try{await fetch('http://127.0.0.1:4300/healthz',{signal:AbortSignal.timeout(1500)});active=true;}catch{}
+  if(active)throw Error('Stop the Campaign Studio process before importing; do not write alongside a live store.');
+  const file=path.join(__dirname,'data/phase3-flagship/db.json');
+  if(!fs.existsSync(file+'.before-f09'))fs.copyFileSync(file,file+'.before-f09');
+  const store=await new JobStore({file}).load();
+  const previous=store.list('previews',p=>p.templateId!=='minimalist-perfection');
+  const previousJobs=store.list('jobs');
+  if(previous.concat(previousJobs).some(p=>['queued','preparing','rendering','uploading'].includes(p.status)))throw Error('Active work exists; do not restart or alter it.');
+  const campaignId='cmp_vQPlLcUMhCaNbYs-',campaign=store.get('campaigns',campaignId);
+  const source=store.get('jobs',campaign.videoJobId),key=fixture.merchantId+':'+fixture.productId;
+  const product=store.get('products',key);product.facts={...product.facts,minimalistConfig:JSON.stringify(design)};
+  store.put('products',key,product);
+  const request={templateId:'minimalist-perfection',durationSeconds:15,language:'en',objective:'conversion',merchantId:fixture.merchantId,businessName:source.inputProps.brand.businessName,brand:{logoUrl:source.inputProps.brand.logoUrl||undefined,colors:source.inputProps.brand.colors},copy:{cta:design.cta}};
+  const props=buildInputProps({request,product,contentId:'preview'}),now=new Date().toISOString(),base='http://127.0.0.1:4300/files/f09/';
+  const common={kind:'preview',merchantId:fixture.merchantId,productId:fixture.productId,templateId:request.templateId,campaignId,durationSeconds:15,status:'completed',progress:1,copy:request.copy,inputProps:props,fingerprint:fingerprintRequest({...request,product}),fingerprintVersion:2,attempts:1,error:null,createdAt:now,updatedAt:now,completedAt:now,approvedAt:null,previewAt:.97};
+  const out=path.join(__dirname,'output/f09');
+  const assets=Object.entries(FORMATS).flatMap(([format,spec])=>Array.from({length:spec.slides||1},(_,i)=>{const name=format+(spec.slides?'-'+(i+1):'');return {name,format,...formatSpec(format,request.templateId),url:base+name+'.png'};}));
+  store.put('previews','prv_f09_minimalist_video',{...common,id:'prv_f09_minimalist_video',format:'video',outputUrl:base+'minimalist-perfection.mp4',posterUrl:base+'settled-4.png',metrics:{renderMs:0,outputBytes:fs.statSync(path.join(out,'minimalist-perfection.mp4')).size,imported:true}});
+  store.put('previews','prv_f09_minimalist_formats',{...common,id:'prv_f09_minimalist_formats',format:'marketing',outputUrl:assets[0].url,assets,metrics:{renderMs:0,outputBytes:assets.reduce((n,a)=>n+fs.statSync(path.join(out,a.name+'.png')).size,0),imported:true}});
+  assert.deepEqual(store.list('previews',p=>p.templateId!=='minimalist-perfection'),previous);
+  assert.deepEqual(store.list('jobs'),previousJobs);
+  await store.close();console.log('Imported only F09 completed drafts. Existing template previews and jobs unchanged.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -75,7 +75,7 @@ function buildInputProps({request, product, contentId}) {
       images: product.images.map((i) => ({url: i.url, role: i.role || null})),
       videos: (product.videos || []).map((v) => ({url: v.url})),
       // Only the template that draws it receives the cutout.
-      cutout: ['luxury-editorial', 'crafted-perfection', 'festive-edit', 'lifestyle-edit'].includes(templateId) && product.editorial ? {url: product.editorial.cutoutUrl} : null,
+      cutout: ['luxury-editorial', 'crafted-perfection', 'festive-edit', 'lifestyle-edit', 'minimalist-perfection'].includes(templateId) && product.editorial ? {url: product.editorial.cutoutUrl} : null,
     },
     copy: request.copy || {},
     music: request.music ? {url: request.music.url, licenseId: request.music.licenseId} : null,

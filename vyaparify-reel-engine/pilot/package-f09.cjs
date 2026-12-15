@@ -1,0 +1,36 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {buildCopy}=require('../src/campaign/copy');
+const {PLATFORMS,buildTrackedUrl}=require('../src/campaign/tracking');
+const fixture=require('./fixtures/rani-pink-shirt.json'),design=require('./design/minimalist/campaign.json');
+const music=require('./design/minimalist/music.json');
+const out=path.join(__dirname,'output/f09');
+const mappings={
+ 'instagram-reel':['minimalist-perfection.mp4'],'instagram-post':['instagram-post.png'],
+ 'instagram-carousel':[1,2,3,4].map(n=>'instagram-carousel-'+n+'.png'),'instagram-story':['instagram-story.png'],
+ 'facebook-reel':['minimalist-perfection.mp4'],'facebook-product-post':['facebook-post.png'],
+ 'pinterest-pin':['pinterest-pin.png'],'whatsapp-campaign':['whatsapp-creative.png'],
+ 'youtube-short':['minimalist-perfection.mp4'],'shoppable-video':['shoppable.html','minimalist-perfection.mp4'],
+ 'seo-shopping-blog':['article.md','blog-cover.png']
+};
+const selectors={'facebook-reel':c=>c.facebook.caption,'facebook-product-post':c=>c.facebook.caption,'pinterest-pin':c=>c.pinterest.description,'whatsapp-campaign':c=>c.whatsapp.message,'youtube-short':c=>c.youtube.description,'seo-shopping-blog':c=>c.blog.markdown};
+const assets=Object.entries(mappings).map(([platform,files])=>{
+ const link=buildTrackedUrl(fixture.product.checkoutUrl,{platform,campaignId:'cmp_vQPlLcUMhCaNbYs-',assetContentId:'f09-minimalist'});
+ const copy=buildCopy({product:{...fixture.product,priceLabel:design.price,compareAtLabel:null},facts:fixture.facts,brand:{businessName:fixture.businessName},headline:fixture.product.name,destinationUrl:link,playerUrl:null});
+ let text=selectors[platform]?selectors[platform](copy):copy.instagram.caption+'\n\n'+copy.instagram.hashtags;
+ if(platform.startsWith('instagram'))text='Less noise. More style.\n\n'+text;
+ if(platform==='seo-shopping-blog'){text='![Rani Pink Bandhani Shirt by Nidhi Jain Kumar](blog-cover.png)\n\n'+text;fs.writeFileSync(path.join(out,'article.md'),text);}
+ return {platform,label:PLATFORMS[platform].label,files,caption:text,productUrl:link,...(platform==='youtube-short'?{title:copy.youtube.title}:{})};
+});
+const pack={template:'F09 — Minimalist Perfection',status:'awaiting-complete-campaign-approval',staticApprovedOn:'2026-12-15',video:{file:'minimalist-perfection.mp4',width:1080,height:1920,fps:30,durationSeconds:15,audio:false},assets,music};
+fs.writeFileSync(path.join(out,'campaign.json'),JSON.stringify(pack,null,2));
+fs.writeFileSync(path.join(out,'captions.md'),assets.map(a=>'# '+a.label+'\n\n'+(a.title?a.title+'\n\n':'')+a.caption+'\n\nFiles: '+a.files.join(', ')).join('\n\n---\n\n'));
+fs.writeFileSync(path.join(out,'music.json'),JSON.stringify(music,null,2));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+fs.writeFileSync(path.join(out,'music.md'),'# F09 music recommendations\n\nChecked 15 December 2026. '+music.note+'\n\n'+music.recommendations.map(r=>`- **${r.song} — ${r.artist}**: ${r.mood}. Instagram Reels and carousels. [Trend source](${r.trendSource}), updated ${r.sourceDate}. [Source-listed audio](${r.audioUrl}). Exact section unverified.`).join('\n'));
+const shop=assets.find(a=>a.platform==='shoppable-video');
+fs.writeFileSync(path.join(out,'shoppable.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F09 Shoppable Preview</title><style>body{margin:0;background:#1e1e1c;color:#f4f1ea;font:16px Arial}main{position:relative;max-width:440px;margin:auto}video{width:100%;max-height:90vh;display:block}a{color:inherit}#shop{position:absolute;bottom:12%;left:8%;right:8%;background:#f4f1ea;color:#1e1e1c;padding:18px;text-decoration:none}small{display:block;padding:12px}</style><main><video id="video" src="minimalist-perfection.mp4" controls playsinline poster="settled-4.png"></video><a id="shop" href="${esc(shop.productUrl)}" target="_blank" rel="noopener" hidden><b>${esc(fixture.product.name)}</b><br>${esc(design.price)} · ${esc(design.cta)} →</a><small>Campaign preview · purchase card appears at 11.1 seconds. XL/XXL ₹7,500.</small></main><script>const v=document.getElementById('video'),s=document.getElementById('shop');v.addEventListener('timeupdate',()=>s.hidden=!(v.currentTime>=11.1&&v.currentTime<=15));</script></html>`);
+const sections=assets.map(a=>`<section><h2>${esc(a.label)}</h2><div class="media">${a.files.filter(f=>f.endsWith('.png')).map(f=>`<a href="${f}"><img loading="lazy" src="${f}" alt="${esc(a.label)}"></a>`).join('')}${a.files[0].endsWith('.mp4')?'<video controls playsinline preload="metadata" src="minimalist-perfection.mp4" poster="settled-4.png"></video>':''}${a.platform==='shoppable-video'?'<a href="shoppable.html">Open shoppable preview →</a>':''}</div><p>${a.files.map(f=>`<a href="${f}" download>Download ${f}</a>`).join(' · ')}</p><details><summary>Caption / article & product link</summary><textarea readonly>${esc(a.caption)}</textarea><p><a href="${esc(a.productUrl)}" target="_blank" rel="noopener">Verified product →</a></p></details></section>`).join('');
+fs.writeFileSync(path.join(out,'campaign.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>F09 · Complete campaign review</title><style>*{box-sizing:border-box}body{margin:0;padding:32px;background:#f4f1ea;color:#1e1e1c;font:16px/1.5 Arial}main{max-width:1280px;margin:auto}h1{font-size:44px;letter-spacing:-2px}section{padding:24px 0;border-top:1px solid #bbb}a{color:inherit}.media{display:flex;gap:16px;overflow:auto;align-items:flex-start}.media img,.media video{max-height:540px;max-width:min(85vw,620px);display:block}.media a{flex-shrink:0}textarea{width:100%;min-height:220px;margin-top:16px;padding:16px;font:14px/1.5 Arial}li{margin:16px 0}header{margin-bottom:36px}.state{color:#8e0e49}</style><main><header><p>VYAPARIFY / F09</p><h1>Minimalist Perfection</h1><p class="state">Complete campaign awaiting your approval</p><p>11 marketing assets · 15-second silent Reel · Genuine product photography · Static designs approved.</p><p><a href="/campaign/cmp_vQPlLcUMhCaNbYs-">Back to Campaign Studio</a> · <a href="captions.md">All captions</a> · <a href="campaign.json">Campaign manifest</a></p></header>${sections}<section><h2>Music recommendations</h2><p>${esc(music.note)}</p><ul>${music.recommendations.map(r=>`<li><strong>${esc(r.song)} — ${esc(r.artist)}</strong><br>${esc(r.mood)}<br>Instagram Reels / carousels · <a href="${r.trendSource}">Trend source (${r.sourceDate})</a> · <a href="${r.audioUrl}">Source-listed Instagram audio</a></li>`).join('')}</ul><p>Checked 15 December 2026. No songs downloaded or embedded.</p></section><footer>Review the video, social posts and copy together. Approve the complete F09 campaign in Campaign Studio or in the conversation. Nothing is published automatically.</footer></main></html>`);
+for(const a of assets)for(const file of a.files)if(!fs.existsSync(path.join(out,file)))throw Error('Missing '+file);
+console.log('Packaged',assets.length,'platform assets, captions, blog, shoppable preview and music notes.');

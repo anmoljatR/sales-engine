@@ -285,7 +285,8 @@
         return api('POST', '/campaigns/' + campaignId + '/assets/' + a.id + '/decision', {decision: next});
       }, next === 'rejected' ? a.label + ' rejected' : 'Rejection removed');
     });
-    actions.appendChild(approve); actions.appendChild(reject);
+    actions.appendChild(approve);
+ actions.appendChild(reject);
 
     var regen = el('button', 'btn btn--ghost wide'); regen.type = 'button';
     labelled(regen, 'refresh', 'Regenerate image');
@@ -604,8 +605,14 @@
     var active=document.activeElement;
     if(active&&active.closest('#templateGrid')&&/INPUT|SELECT/.test(active.tagName)) {templateTimer=setTimeout(loadTemplateOptions,5000);return Promise.resolve();}
     if(Array.prototype.some.call(document.querySelectorAll('#templateGrid video'),function(v){return !v.paused;})){templateTimer=setTimeout(loadTemplateOptions,5000);return Promise.resolve();}
-    return api('GET','/campaigns/'+campaignId+'/templates').then(function(result){
+    return api('GET','/campaigns/'+campaignId+'/templates').then(async function(result){
+      // A completed local review remains available while an older server is running.
+      // Once the backend loads F09, its normal authenticated records take precedence.
+      if(!result.templates.some(function(t){return t.id==='minimalist-perfection';})) {
+        try {var response=await fetch('/files/f09/studio-preview.json',{cache:'no-store'});if(response.ok){var local=await response.json();if(local.campaignId===campaignId)result.templates.unshift(local);}}catch(e){}
+      }
       templateOptions=result.templates;
+      renderClaude(result.claude);
       var first=!Object.keys(schedule).length;schedule=result.schedule||{};renderSource();
       var playing=Array.prototype.some.call(document.querySelectorAll('#main video'),function(v){return !v.paused;});
       if(first||(source!=='campaign'&&!playing))render();
@@ -622,22 +629,30 @@
         (t.merchantChecks||[]).forEach(function(c){body.appendChild(el('p','template-check','Verify before publishing: '+c));});body.appendChild(el('p','',t.objective));body.appendChild(el('p','',t.story));
         if(!t.eligible)body.appendChild(el('p','',t.reasons.join(' ')));
         var details=el('details');details.appendChild(el('summary','','Asset requirements'));details.appendChild(el('p','','Required: '+t.mandatory.join('; ')));details.appendChild(el('p','','Optional: '+t.optional.join('; ')));body.appendChild(details);
-        function input(label,value,max){var l=el('label','',label);var x=document.createElement('input');x.value=value;x.maxLength=max;x.disabled=!t.eligible;l.appendChild(x);body.appendChild(l);return x;}
+        function input(label,value,max){var l=el('label','',label);var x=document.createElement('input');x.value=value;x.maxLength=max;x.disabled=!t.eligible||t.readOnly;l.appendChild(x);body.appendChild(l);return x;}
         var copy=(templateDrafts[t.id]&&templateDrafts[t.id].copy)||(t.preview&&t.preview.copy)||result.defaultCopy||{};
         var headline=input('Hook / headline',copy.headline||'',60);
         var sub=input('Supporting line',copy.subheadline||'',120);
         if(['cinematic-reveal','direct-sales','fashion-editorial','colour-symphony','luxury-editorial','crafted-perfection','festive-edit','lifestyle-edit'].includes(t.id))sub.parentElement.hidden=true;
         var cta=input('Purchase CTA',copy.cta||'Shop now',30);
-        var label=el('label','','Duration');var duration=document.createElement('select');t.durations.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d+' seconds';o.selected=d===(templateDrafts[t.id]?templateDrafts[t.id].durationSeconds:t.preview?t.preview.durationSeconds:15);duration.appendChild(o);});duration.disabled=!t.eligible;label.appendChild(duration);body.appendChild(label);
-        var actions=el('div','template-actions');var generate=el('button','btn btn--primary',t.preview?'Regenerate draft':'Generate preview');generate.type='button';generate.disabled=!t.eligible||!!(t.preview&&['queued','preparing','rendering','uploading'].includes(t.preview.status));
+        var label=el('label','','Duration');var duration=document.createElement('select');t.durations.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d+' seconds';o.selected=d===(templateDrafts[t.id]?templateDrafts[t.id].durationSeconds:t.preview?t.preview.durationSeconds:15);duration.appendChild(o);});duration.disabled=!t.eligible||t.readOnly;label.appendChild(duration);body.appendChild(label);
+        var actions=el('div','template-actions');var generate=el('button','btn btn--primary',t.preview?'Regenerate draft':'Generate preview');generate.type='button';generate.disabled=!t.eligible||t.readOnly||!!(t.preview&&['queued','preparing','rendering','uploading'].includes(t.preview.status));
         generate.addEventListener('click',function(){generate.disabled=true;$('templateStatus').textContent='Queuing '+t.name+'…';api('POST','/campaigns/'+campaignId+'/template-previews',{templateId:t.id,durationSeconds:Number(duration.value),copy:{headline:headline.value,subheadline:sub.value,cta:cta.value}}).then(function(){delete templateDrafts[t.id];return loadTemplateOptions();}).catch(function(e){$('templateStatus').textContent=e.message;generate.disabled=false;});});actions.appendChild(generate);
         var approve=el('button','btn','Approve preview');approve.type='button';approve.disabled=!t.preview||t.preview.status!=='completed'||!!templateDrafts[t.id];approve.addEventListener('click',function(){approve.disabled=true;api('POST','/previews/'+t.preview.id+'/approve',{}).then(loadTemplateOptions).catch(function(e){$('templateStatus').textContent=e.message;});});actions.appendChild(approve);
-        [headline,sub,cta,duration].forEach(function(x){x.addEventListener('input',function(){templateDrafts[t.id]={copy:{headline:headline.value,subheadline:sub.value,cta:cta.value},durationSeconds:Number(duration.value)};approve.disabled=true;$('templateStatus').textContent='Inputs changed. Regenerate this draft before approving.';});});
+        if(t.id==='minimalist-perfection') {
+          approve.hidden=true;
+          var complete=el('button','btn','Approve complete F09 campaign');complete.type='button';
+          complete.disabled=t.readOnly||!t.preview||!t.marketing||![t.preview.status,t.marketing.status].every(function(s){return ['completed','approved'].includes(s);})||!!templateDrafts[t.id]||(t.preview.status==='approved'&&t.marketing.status==='approved');
+          complete.addEventListener('click',async function(){complete.disabled=true;try{for(var p of [t.preview,t.marketing])if(p.status==='completed')await api('POST','/previews/'+p.id+'/approve',{});await loadTemplateOptions();}catch(e){banner(e.message,true);complete.disabled=false;}});
+          actions.appendChild(complete);if(t.readOnly)body.appendChild(el('p','spec','Completed campaign ready to review. Approval and regeneration controls become available after the server restarts; you can also give campaign approval in the conversation.'));
+          var pack=el('a','btn btn--ghost','Full campaign & music');pack.href='/files/f09/campaign.html';pack.target='_blank';actions.appendChild(pack);
+        }
+        [headline,sub,cta,duration].forEach(function(x){x.addEventListener('input',function(){templateDrafts[t.id]={copy:{headline:headline.value,subheadline:sub.value,cta:cta.value},durationSeconds:Number(duration.value)};approve.disabled=true;if(t.id==='minimalist-perfection'&&complete)complete.disabled=true;$('templateStatus').textContent='Inputs changed. Regenerate this draft before approving.';});});
         body.appendChild(actions);
         if(t.preview&&t.preview.videoUrl){var full=el('a','','Open full preview ↗');full.href=t.preview.videoUrl;full.target='_blank';full.rel='noopener';var fullRow=el('p');fullRow.appendChild(full);body.appendChild(fullRow);}
         (result.destinations||[]).slice(0,t.id==='colour-collection'?7:1).forEach(function(p){var a=el('a','',p.name+' ↗');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';var link=el('p');link.appendChild(a);body.appendChild(link);});
         if(t.preview&&t.preview.error)body.appendChild(el('p','',t.preview.error.message));
-        if(t.preview&&t.preview.metrics){var m=t.preview.metrics;body.appendChild(el('p','template-metrics','Render '+(m.renderMs/1000).toFixed(1)+' s · '+(m.outputBytes/1048576).toFixed(2)+' MB · '+(m.resourceUsage?'Node CPU '+(((m.resourceUsage.userCPUTime||0)+(m.resourceUsage.systemCPUTime||0))/1e6).toFixed(1)+' s · Node peak RSS '+(m.resourceUsage.maxRSS/1024).toFixed(0)+' MB':'resource data unavailable')));}
+        if(t.preview&&t.preview.metrics){var m=t.preview.metrics;body.appendChild(el('p','template-metrics',m.imported?'Rendered offline - '+(m.outputBytes/1048576).toFixed(2)+' MB':'Render '+(m.renderMs/1000).toFixed(1)+' s - '+(m.outputBytes/1048576).toFixed(2)+' MB'));}
         var posts=el('button','btn btn--ghost btn--small','See posts and dates');posts.type='button';posts.addEventListener('click',function(){source=t.id;filter='all';renderSource();render();showView('assets');window.scrollTo(0,0);});actions.appendChild(posts);
         fold(t, body);
         card.appendChild(body);grid.appendChild(card);
@@ -647,6 +662,47 @@
       $('templateStatus').textContent=templateOptions.filter(function(t){return t.eligible;}).length+' of '+templateOptions.length+' templates eligible. '+(busy?'Rendering drafts…':'Review each preview before approval.');
       if(busy)templateTimer=setTimeout(loadTemplateOptions,5000);
     }).catch(function(e){$('templateStatus').textContent=e.message;});
+  }
+  // Text from the Claude API: shown for editing, used only after approval.
+  var claudeShown = null;
+  function renderClaude(c) {
+    var box = $('claudePanel'); if (!c) return;
+    var s = c.suggestion, stamp = (s ? s.createdAt + (s.appliedAt || '') : 'none') + c.available;
+    if (stamp === claudeShown) return;
+    claudeShown = stamp; box.hidden = false; box.replaceChildren();
+    box.appendChild(el('h3', null, 'Write with Claude'));
+    box.appendChild(el('p', 'spec', c.available ? 'Claude Haiku 5.5 writes headlines from your verified product facts. Nothing is used until you approve it. F07 is locked and keeps its text.' : 'No API key yet. Add ANTHROPIC_API_KEY to .env.local and restart the server.'));
+    var run = el('button', 'btn btn--primary btn--small', s ? 'Write again' : 'Write with Claude'); run.type = 'button'; run.disabled = !c.available;
+    run.addEventListener('click', function () {
+      run.disabled = true; run.textContent = 'Asking Claude\u2026';
+      api('POST', '/campaigns/' + campaignId + '/claude-copy').then(function () { claudeShown = null; return loadTemplateOptions(); }).catch(function (e) { banner(e.message, true); run.disabled = false; run.textContent = 'Write with Claude'; });
+    });
+    box.appendChild(run);
+    if (!s) return;
+    var p = s.proof;
+    box.appendChild(el('p', 'claude-proof', 'From the Claude API \u00b7 model ' + p.model + ' \u00b7 request ' + p.requestId + ' \u00b7 ' + p.inputTokens + ' tokens in, ' + p.outputTokens + ' out \u00b7 $' + p.costUsd.toFixed(6)));
+    s.rejected.forEach(function (r) { box.appendChild(el('p', 'template-check', 'Rejected ' + r.name + ': ' + r.reason)); });
+    var list = el('div', 'claude-fields'), inputs = {};
+    Object.keys(s.fields).forEach(function (name) {
+      var label = el('label', null, name.replace(/([A-Z])/g, ' $1').toLowerCase());
+      var area = document.createElement('textarea'); area.value = s.fields[name].split('|').join('\n'); area.rows = s.fields[name].split('|').reduce(function (n, line) { return n + Math.max(1, Math.ceil(line.length / 26)); }, 0);
+      inputs[name] = area; label.appendChild(area); list.appendChild(label);
+    });
+    // A rejected line gets an empty-or-prefilled box with its limit, so it can be fixed here.
+    s.rejected.forEach(function (r) {
+      var label = el('label', 'refused', r.name.replace(/([A-Z])/g, ' $1').toLowerCase() + (r.max ? ' (up to ' + r.max + ' characters' + (r.lines > 1 ? ' a line, ' + r.lines + ' lines' : '') + ')' : ' (fix this)'));
+      var area = document.createElement('textarea'); area.value = (r.value || '').split('|').join('\n'); area.placeholder = 'Type a shorter line, or leave empty to keep the old one';
+      inputs[r.name] = area; label.appendChild(area); list.appendChild(label);
+    });
+    box.appendChild(list);
+    var ok = el('button', 'btn btn--ok btn--small', s.appliedAt ? 'Saved. Regenerate a template to see it' : 'Approve and use this text'); ok.type = 'button'; ok.disabled = !!s.appliedAt;
+    list.addEventListener('input', function () { ok.disabled = false; ok.textContent = 'Approve and use this text'; });
+    ok.addEventListener('click', function () {
+      ok.disabled = true;
+      var fields = {}; Object.keys(inputs).forEach(function (n) { fields[n] = inputs[n].value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).join('|'); });
+      api('POST', '/campaigns/' + campaignId + '/claude-copy/apply', {fields: fields}).then(function () { claudeShown = null; return loadTemplateOptions(); }).catch(function (e) { banner(e.message, true); ok.disabled = false; });
+    });
+    box.appendChild(ok);
   }
   // Which folded panels are open, so a status refresh does not close them.
   var openPanels = {};
@@ -683,12 +739,12 @@
     var box = el('div', 'formats'); var m = t.marketing;
     var working = !!(m && ['queued', 'preparing', 'rendering', 'uploading'].indexOf(m.status) >= 0);
     box.appendChild(el('span', 'spec', 'Formats: ' + (m ? (m.approvedAt ? 'approved' : m.status === 'completed' ? 'awaiting your approval' : m.status) : 'not generated')));
-    var go = el('button', 'btn btn--ghost btn--small', m ? 'Regenerate formats' : 'Generate formats'); go.type = 'button'; go.disabled = !t.eligible || working;
+    var go = el('button', 'btn btn--ghost btn--small', m ? 'Regenerate formats' : 'Generate formats'); go.type = 'button'; go.disabled = !t.eligible || t.readOnly || working;
     go.addEventListener('click', function () { go.disabled = true; api('POST', '/campaigns/' + campaignId + '/template-formats', {templateId: t.id, copy: (t.preview && t.preview.copy) || {}}).then(loadTemplateOptions).catch(function (e) { banner(e.message, true); go.disabled = false; }); });
     box.appendChild(go);
     var ok = el('button', 'btn btn--primary btn--small', 'Approve formats'); ok.type = 'button'; ok.disabled = !m || m.status !== 'completed';
     ok.addEventListener('click', function () { ok.disabled = true; api('POST', '/previews/' + m.id + '/approve', {}).then(loadTemplateOptions).catch(function (e) { banner(e.message, true); }); });
-    box.appendChild(ok);
+    if(t.id!=='minimalist-perfection')box.appendChild(ok);else box.appendChild(el('p','spec','Review video and posts together, then use Approve complete F09 campaign in Templates.'));
     if (m && m.error) box.appendChild(el('span', 'spec', m.error.message));
     return box;
   }

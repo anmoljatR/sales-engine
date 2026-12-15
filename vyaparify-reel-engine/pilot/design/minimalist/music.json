@@ -1,0 +1,10 @@
+{
+  "checkedOn": "2026-12-15",
+  "platforms": ["Instagram Reel", "Instagram Carousel", "Instagram Story", "Instagram Post"],
+  "note": "Recommendations only. MP4 is silent. Add music natively if the merchant account has commercial permission. Availability and trends on Facebook and YouTube were not verified. Source-listed Instagram links could not be opened without platform access. Exact audio timestamps were not verified; audition a 15-second section in-app.",
+  "recommendations": [
+    {"song":"Dilruba Dilnasheen","artist":"Rito Riba, Siddhant kaushal","mood":"Dreamy; an Indian fashion option for the model and detail shots","trendSource":"https://tengi.app/resources/trending-instagram-audio/niche/fashion","sourceDate":"2026-12-14","corroboration":"https://kabo.sh/tools/trending-instagram-audio","corroborationDate":"2026-12-15","audioUrl":"https://www.instagram.com/reels/audio/1799683331046718/","verifiedSection":null},
+    {"song":"VOGUE (feat. Tame Impala & FKA Twigs)","artist":"Don Toliver","mood":"Confident fashion editorial; best for the graphic reveals","trendSource":"https://tengi.app/resources/trending-instagram-audio/niche/fashion","sourceDate":"2026-12-14","audioUrl":"https://www.instagram.com/reels/audio/2376699549746133/","verifiedSection":null},
+    {"song":"My Moon My Man","artist":"Abachia","mood":"Moody, restrained reveal; an alternative for the detail carousel","trendSource":"https://tengi.app/resources/trending-instagram-audio/niche/fashion","sourceDate":"2026-12-14","audioUrl":"https://www.instagram.com/reels/audio/1848368126299440/","verifiedSection":null}
+  ]
+}

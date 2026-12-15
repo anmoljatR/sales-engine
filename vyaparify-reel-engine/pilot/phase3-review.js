@@ -42,7 +42,7 @@ const {
     ...fixture.product,
     relatedProducts: collection.relatedProducts,
     editorial: { cutoutUrl: path.join(__dirname, 'design/luxury-editorial/assets/cutout.png') },
-    facts: { ...fixture.facts, ...collection.facts }
+    facts: { ...fixture.facts, ...collection.facts, ...(app.store?.get('campaigns', 'cmp_vQPlLcUMhCaNbYs-')?.claudeCopy || {}) }
   });
   const campaignId = 'cmp_vQPlLcUMhCaNbYs-';
   console.log('Review: http://127.0.0.1:' + port + '/campaign/' + campaignId);

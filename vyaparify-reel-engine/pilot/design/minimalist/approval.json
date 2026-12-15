@@ -1,0 +1,26 @@
+{
+  "phase": 1,
+  "status": "approved",
+  "approvedOn": "2026-12-15",
+  "timezone": "Asia/Calcutta",
+  "userApproval": "approve",
+  "scope": "Four static keyframes only. Preserve these compositions for subsequent animation. Complete campaign approval and final template lock remain pending.",
+  "frames": [
+    {
+      "file": "keyframes/m1-opening.png",
+      "sha256": "3df3ace1d9e5b200760a63117eca403ed0570e77af4b9c1fb94988dea5f9357e"
+    },
+    {
+      "file": "keyframes/m2-details.png",
+      "sha256": "6a2ed3ccfc83e41408d3e96b7eec953f8d3bb538badae26d7418e18f490ce557"
+    },
+    {
+      "file": "keyframes/m3-identity.png",
+      "sha256": "9d486bce0b1297b1a74659a18a406e274f87680df1446add387fed901f18d724"
+    },
+    {
+      "file": "keyframes/m4-purchase.png",
+      "sha256": "720d713299a644a02dae289e38ee3419ea0e4ef8f9ed31f2b64e7486f50072b3"
+    }
+  ]
+}

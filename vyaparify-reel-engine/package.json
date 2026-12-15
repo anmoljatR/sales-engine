@@ -17,10 +17,12 @@
     "merchant:create": "node src/cli/create-merchant.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
     "@fontsource-variable/bodoni-moda": "5.3.1",
     "@fontsource/cormorant-garamond": "5.3.1",
     "@fontsource/dm-sans": "5.3.1",
     "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/inter": "5.3.2",
     "@fontsource/jost": "5.3.1",
     "@fontsource/pinyon-script": "5.3.1",
     "@remotion/bundler": "4.0.549",

@@ -2,6 +2,14 @@
 
 // The curated, merchant-facing library, in display order.
 const LIBRARY = [{
+  code:'F09', id:'minimalist-perfection', name:'Minimalist Perfection', version:'1.0',
+  assessment:'Static designs approved on 2026-12-15. Complete campaign awaiting approval.',campaignCopy:true,
+  objective:'Make genuine products stand out through precise typography and modular photography',
+  mandatory:['One genuine product or model photograph','Verified name, price, product features and purchase URL'],
+  optional:['Checked cutout','Palette, crop positions and copy configured through minimalistConfig'],
+  merchantChecks:['Review the genuine photograph and price qualifiers.'],
+  story:'Less noise. More style. ? considered details ? distinct by design ? purchase'
+}, {
   code: 'L01',
   version: '1.0',
   assessment: 'Accepted as a creative benchmark on 2026-12-14. Each rendered preview still needs its own approval.',
