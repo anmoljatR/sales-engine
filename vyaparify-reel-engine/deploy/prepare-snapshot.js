@@ -64,7 +64,7 @@ for (const p of Object.values(previews)) {
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vy-seed-'));
 const renamed = new Map();
-const isTemplateMedia = (key) => key.includes('/previews/');
+const isTemplateMedia = (key) => key.includes('/previews/') || key.startsWith('f09/');
 const files = [...urls]
   .filter((url) => url.includes('/files/'))
   .map((url) => {
