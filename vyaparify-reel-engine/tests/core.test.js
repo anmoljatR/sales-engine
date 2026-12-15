@@ -52,6 +52,7 @@ test('legacy and Phase 3A templates load and satisfy the manifest contract', () 
     'look-carousel',
     'luxury-editorial',
     'macro-fabric',
+    'minimalist-perfection',
     'product-craftsmanship',
     'sale-tag',
     'styling-lifestyle',

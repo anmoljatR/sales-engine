@@ -12,6 +12,12 @@ Campaign Studio (local): `REVIEW_PORT=4300 REVIEW_DATA=data/phase3-flagship node
 - Changing shared code it uses (`src/formats/`, `src/templates/shared/`) must not change its output.
 - Only an explicit request from the user that names F07 unlocks it.
 
+**Locked: F09 Minimalist Perfection** (`minimalist-perfection`), complete campaign approved on 2026-12-15.
+
+- Do not redesign, restyle, regenerate, optimise or refactor it, or its approved assets.
+- Its files: `src/templates/minimalist-perfection/`, `src/formats/themes/minimalist-perfection.jsx`, `pilot/output/f09/`.
+- Only an explicit request from the user that names F09 unlocks it.
+
 Also protected by the user's instruction, unless the user asks otherwise: L01, F01 (v1 and v2), F02, F04 and F06.
 
 ## Rules
